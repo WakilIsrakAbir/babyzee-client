@@ -461,49 +461,6 @@ export default function AdminOverviewPage() {
       {/* Graphs (2-in-1 Row for Complementary Charts) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-zinc-900">
-              Sales by Channel (POS vs Online)
-            </h3>
-            <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
-              14-Day Split
-            </span>
-          </div>
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={graphs.dailyTrend.slice(-14)}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={(d) => String(d).slice(5)}
-                  fontSize={11}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#71717A" }}
-                />
-                <YAxis
-                  fontSize={11}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#71717A" }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "12px",
-                    border: "1px solid #E4E4E7",
-                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
-                    fontSize: "12px",
-                  }}
-                />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
-                <Bar dataKey="pos" stackId="a" name="POS" fill="#0EA5E9" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="online" stackId="a" name="Online" fill="#059669" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Payment Method Breakdown (30D)
           </h3>
@@ -539,39 +496,6 @@ export default function AdminOverviewPage() {
                 </PieChart>
               </ResponsiveContainer>
             )}
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
-          <h3 className="mb-4 text-sm font-extrabold text-zinc-900">Hourly Sales Traffic</h3>
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={graphs.hourlyTraffic}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
-                <XAxis
-                  dataKey="hour"
-                  fontSize={11}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#71717A" }}
-                />
-                <YAxis
-                  fontSize={11}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#71717A" }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "12px",
-                    border: "1px solid #E4E4E7",
-                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
-                    fontSize: "12px",
-                  }}
-                />
-                <Bar dataKey="sales" name="Sales (৳)" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
           </div>
         </div>
 
