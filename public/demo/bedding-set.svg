@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" rx="24" fill="#ECFDF5"/>
+  <ellipse cx="200" cy="240" rx="135" ry="75" fill="#A7F3D0" stroke="#10B981" stroke-width="4"/>
+  <path d="M80 235C95 110 305 110 320 235" stroke="#6EE7B7" stroke-width="5" stroke-dasharray="10 6" fill="#D1FAE5" fill-opacity="0.45"/>
+  <rect x="160" y="210" width="80" height="48" rx="16" fill="#FFFFFF"/>
+  <text x="200" y="355" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="20" fill="#065F46">Mosquito Net Bedding</text>
+</svg>

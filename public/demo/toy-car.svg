@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" rx="24" fill="#EFF6FF"/>
+  <path d="M80 235l35-65h140l45 45 25 20v40H80v-40Z" fill="#60A5FA" stroke="#1D4ED8" stroke-width="4"/>
+  <circle cx="140" cy="275" r="30" fill="#1E293B"/>
+  <circle cx="140" cy="275" r="12" fill="#93C5FD"/>
+  <circle cx="265" cy="275" r="30" fill="#1E293B"/>
+  <circle cx="265" cy="275" r="12" fill="#93C5FD"/>
+  <text x="200" y="352" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="20" fill="#1E40AF">3D Gear Police Car</text>
+</svg>

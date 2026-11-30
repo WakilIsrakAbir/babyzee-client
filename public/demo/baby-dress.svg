@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" rx="24" fill="#FDF2F8"/>
+  <path d="M120 110l45-25h70l45 25 25 55-40 20-12-30v145H147V155l-12 30-40-20 25-55Z" fill="#FBCFE8" stroke="#DB2777" stroke-width="4"/>
+  <circle cx="200" cy="185" r="24" fill="#FEF08A"/>
+  <text x="200" y="352" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="20" fill="#9D174D">5-Set Cotton Dress</text>
+</svg>

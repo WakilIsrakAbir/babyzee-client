@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" rx="24" fill="#FFF7F9"/>
+  <rect x="85" y="70" width="230" height="260" rx="28" fill="#FBCFE8" stroke="#F472B6" stroke-width="4"/>
+  <path d="M120 120c0-44 36-70 80-70s80 26 80 70v35H120v-35Z" fill="#FCE7F3" stroke="#F472B6" stroke-width="4"/>
+  <circle cx="200" cy="145" r="46" fill="#FDE68A"/>
+  <circle cx="185" cy="142" r="4" fill="#374151"/>
+  <circle cx="215" cy="142" r="4" fill="#374151"/>
+  <path d="M190 158c6 6 14 6 20 0" stroke="#7A1C3D" stroke-width="3" stroke-linecap="round"/>
+  <text x="200" y="295" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="22" fill="#7A1C3D">Soft Cap Towel</text>
+</svg>
