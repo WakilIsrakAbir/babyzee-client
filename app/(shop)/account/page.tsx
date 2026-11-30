@@ -34,15 +34,16 @@ export default function AccountPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
+    if (user?.role === "admin") {
+      router.replace("/admin");
+      return;
+    }
     if (user) {
-      if (user.role === "admin") {
-        setTab("profile");
-      }
       apiFetch<SaleRecord[]>("/api/orders/my")
         .then((res) => setOrders(res.data.filter((o) => o.channel === "online")))
         .catch(() => {});
     }
-  }, [user]);
+  }, [user, router]);
 
   async function handleAuth(e: React.FormEvent) {
     e.preventDefault();
@@ -83,16 +84,27 @@ export default function AccountPage() {
     );
   }
 
+  if (user?.role === "admin") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 text-sm font-semibold text-zinc-600">
+        Redirecting to Admin Dashboard...
+      </div>
+    );
+  }
+
   if (!user) {
     return (
-      <div className="mx-auto max-w-md px-4 py-12">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-4 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6 text-center">
+            <Link href="/" className="mb-4 inline-block">
+              <img src="/logo-babyzee.svg" alt="Babyzee BD" className="mx-auto h-10 w-auto" />
+            </Link>
             <h1 className="text-2xl font-extrabold text-zinc-900">
               {mode === "login" ? "Sign In to Babyzee" : "Create Customer Account"}
             </h1>
             <p className="mt-1 text-xs text-zinc-500">
-              Track your online orders, manage wishlist, or access Admin / POS if authorized.
+              Track your online orders, manage wishlist, or sign in as Admin.
             </p>
           </div>
 
@@ -179,121 +191,72 @@ export default function AccountPage() {
   const wishlistProducts = (user.wishlist || []).filter(
     (w): w is Product => typeof w === "object" && "_id" in w
   );
-  const isAdmin = user.role === "admin";
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Role-Based Account Menu Sidebar */}
+        {/* Customer Account Menu Sidebar */}
         <aside className="lg:col-span-3">
           <div className="rounded-2xl border border-zinc-200 bg-white p-5">
             <div className="flex items-center gap-3 border-b border-zinc-100 pb-4">
-              <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                  isAdmin ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-[#7A1C3D]"
-                }`}
-              >
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-100 text-[#7A1C3D]">
                 <User className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-extrabold text-zinc-900">{user.name}</p>
-                <span
-                  className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                    isAdmin ? "bg-emerald-600 text-white" : "bg-zinc-900 text-white"
-                  }`}
-                >
+                <span className="inline-block rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                   {user.role}
                 </span>
               </div>
             </div>
 
             <nav className="mt-4 space-y-1 text-xs font-bold">
-              {isAdmin ? (
-                <>
-                  <Link
-                    href="/admin"
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-zinc-700 hover:bg-emerald-50 hover:text-emerald-700"
-                  >
-                    <LayoutDashboard className="h-4 w-4" />
-                    <span>Admin Dashboard</span>
-                  </Link>
-                  <Link
-                    href="/admin/orders"
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-zinc-700 hover:bg-emerald-50 hover:text-emerald-700"
-                  >
-                    <ShoppingBag className="h-4 w-4" />
-                    <span>Manage Online Orders</span>
-                  </Link>
-                  <Link
-                    href="/admin/pos"
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-zinc-700 hover:bg-emerald-50 hover:text-emerald-700"
-                  >
-                    <ScanBarcode className="h-4 w-4" />
-                    <span>POS Terminal</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setTab("profile")}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left ${
-                      tab === "profile"
-                        ? "bg-emerald-600 text-white"
-                        : "text-zinc-700 hover:bg-zinc-100"
-                    }`}
-                  >
-                    <User className="h-4 w-4" />
-                    <span>Admin Profile</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setTab("orders")}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left ${
-                      tab === "orders"
-                        ? "bg-[#7A1C3D] text-white"
-                        : "text-zinc-700 hover:bg-zinc-100"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Package className="h-4 w-4" />
-                      <span>My Online Orders</span>
-                    </span>
-                    <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px]">
-                      {orders.length}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTab("wishlist")}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left ${
-                      tab === "wishlist"
-                        ? "bg-[#7A1C3D] text-white"
-                        : "text-zinc-700 hover:bg-zinc-100"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Heart className="h-4 w-4" />
-                      <span>Wishlist</span>
-                    </span>
-                    <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px]">
-                      {wishlistProducts.length}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTab("profile")}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left ${
-                      tab === "profile"
-                        ? "bg-[#7A1C3D] text-white"
-                        : "text-zinc-700 hover:bg-zinc-100"
-                    }`}
-                  >
-                    <User className="h-4 w-4" />
-                    <span>Profile</span>
-                  </button>
-                </>
-              )}
+              <button
+                type="button"
+                onClick={() => setTab("orders")}
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left ${
+                  tab === "orders"
+                    ? "bg-[#7A1C3D] text-white"
+                    : "text-zinc-700 hover:bg-zinc-100"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Package className="h-4 w-4" />
+                  <span>My Online Orders</span>
+                </span>
+                <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px]">
+                  {orders.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("wishlist")}
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left ${
+                  tab === "wishlist"
+                    ? "bg-[#7A1C3D] text-white"
+                    : "text-zinc-700 hover:bg-zinc-100"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Heart className="h-4 w-4" />
+                  <span>Wishlist</span>
+                </span>
+                <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px]">
+                  {wishlistProducts.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("profile")}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left ${
+                  tab === "profile"
+                    ? "bg-[#7A1C3D] text-white"
+                    : "text-zinc-700 hover:bg-zinc-100"
+                }`}
+              >
+                <User className="h-4 w-4" />
+                <span>Profile</span>
+              </button>
 
               <button
                 type="button"
@@ -309,7 +272,7 @@ export default function AccountPage() {
 
         {/* Main Content */}
         <div className="lg:col-span-9">
-          {!isAdmin && tab === "orders" && (
+          {tab === "orders" && (
             <div className="space-y-4">
               <h2 className="text-lg font-extrabold text-zinc-900">My Online Orders</h2>
               {orders.length === 0 ? (
@@ -402,7 +365,7 @@ export default function AccountPage() {
             </div>
           )}
 
-          {!isAdmin && tab === "wishlist" && (
+          {tab === "wishlist" && (
             <div className="space-y-4">
               <h2 className="text-lg font-extrabold text-zinc-900">My Wishlist</h2>
               {wishlistProducts.length === 0 ? (
@@ -419,7 +382,7 @@ export default function AccountPage() {
             </div>
           )}
 
-          {(isAdmin || tab === "profile") && (
+          {tab === "profile" && (
             <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-700 space-y-2">
               <div className="flex items-center gap-2 font-bold text-zinc-900">
                 <ShieldCheck className="h-4 w-4 text-emerald-600" />

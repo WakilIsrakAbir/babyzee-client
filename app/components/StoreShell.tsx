@@ -44,6 +44,7 @@ export function StoreShell({
   const pathname = usePathname();
   const {
     user,
+    authLoading,
     cart,
     cartCount,
     cartSubtotal,
@@ -112,6 +113,10 @@ export function StoreShell({
     e.preventDefault();
     setSearchOpen(false);
     router.push(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : "/shop");
+  }
+
+  if (pathname === "/account" && !authLoading && !user) {
+    return <div className="min-h-screen bg-zinc-50 text-zinc-900">{children}</div>;
   }
 
   return (
