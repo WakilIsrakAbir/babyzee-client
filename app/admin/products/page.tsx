@@ -39,7 +39,7 @@ const EMPTY_VARIANT: ProductVariant = {
 };
 
 export default function AdminProductsPage() {
-  const { notify } = useStore();
+  const { user, notify } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [q, setQ] = useState("");
@@ -78,6 +78,7 @@ export default function AdminProductsPage() {
   const [imageUrlInput, setImageUrlInput] = useState("");
 
   const loadData = useCallback(async () => {
+    if (user?.role !== "admin") return;
     setLoading(true);
     try {
       const [prodRes, catRes] = await Promise.all([
@@ -91,7 +92,7 @@ export default function AdminProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, notify]);
+  }, [q, user, notify]);
 
   useEffect(() => {
     queueMicrotask(() => {

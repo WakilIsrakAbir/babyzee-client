@@ -79,7 +79,7 @@ function playBeep(success = true) {
 }
 
 export default function PosTerminalPage() {
-  const { notify } = useStore();
+  const { user, notify } = useStore();
   const searchRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -125,6 +125,7 @@ export default function PosTerminalPage() {
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
 
   const loadShiftAndHeld = useCallback(async () => {
+    if (user?.role !== "admin") return;
     setShiftLoading(true);
     try {
       const [shiftRes, heldRes] = await Promise.all([
@@ -138,7 +139,7 @@ export default function PosTerminalPage() {
     } finally {
       setShiftLoading(false);
     }
-  }, [notify]);
+  }, [user, notify]);
 
   useEffect(() => {
     queueMicrotask(() => {

@@ -19,7 +19,7 @@ const STATUS_OPTIONS = [
 ];
 
 export default function AdminSalesPage() {
-  const { notify } = useStore();
+  const { user, notify } = useStore();
   const [sales, setSales] = useState<SaleRecord[]>([]);
   const [channel, setChannel] = useState<"" | "pos" | "online" | "whatsapp">("");
   const [q, setQ] = useState("");
@@ -27,6 +27,7 @@ export default function AdminSalesPage() {
   const [printSale, setPrintSale] = useState<SaleRecord | null>(null);
 
   const loadSales = useCallback(async () => {
+    if (user?.role !== "admin") return;
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -39,7 +40,7 @@ export default function AdminSalesPage() {
     } finally {
       setLoading(false);
     }
-  }, [channel, q, notify]);
+  }, [channel, q, user, notify]);
 
   useEffect(() => {
     queueMicrotask(() => {

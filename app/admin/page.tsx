@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { apiFetch, getExcelExportUrl } from "../lib/api";
 import { formatBdt } from "../lib/format";
+import { useStore } from "../lib/store";
 import { FadeInUp } from "../components/MotionBits";
 
 interface AnalyticsData {
@@ -92,15 +93,17 @@ interface AnalyticsData {
 const CHART_COLORS = ["#7A1C3D", "#0EA5E9", "#10B981", "#F59E0B", "#6366F1", "#EC4899"];
 
 export default function AdminOverviewPage() {
+  const { user } = useStore();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (user?.role !== "admin") return;
     apiFetch<AnalyticsData>("/api/admin/analytics")
       .then((res) => setData(res.data))
       .catch(() => setData(null))
       .finally(() => setLoading(false));
-  }, []);
+  }, [user]);
 
   if (loading) {
     return (

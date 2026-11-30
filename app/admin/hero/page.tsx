@@ -8,7 +8,7 @@ import { optimizeWebpUrl } from "../../lib/format";
 import { useStore } from "../../lib/store";
 
 export default function AdminHeroPage() {
-  const { notify } = useStore();
+  const { user, notify } = useStore();
   const [banners, setBanners] = useState<HeroBanner[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,6 +24,7 @@ export default function AdminHeroPage() {
   const [saving, setSaving] = useState(false);
 
   const loadBanners = useCallback(async () => {
+    if (user?.role !== "admin") return;
     setLoading(true);
     try {
       const res = await apiFetch<HeroBanner[]>("/api/admin/hero");
@@ -33,7 +34,7 @@ export default function AdminHeroPage() {
     } finally {
       setLoading(false);
     }
-  }, [notify]);
+  }, [user, notify]);
 
   useEffect(() => {
     queueMicrotask(() => {

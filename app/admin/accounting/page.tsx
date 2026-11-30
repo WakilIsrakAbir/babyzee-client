@@ -45,7 +45,7 @@ interface AccountingAnalytics {
 }
 
 export default function AdminAccountingPage() {
-  const { notify } = useStore();
+  const { user, notify } = useStore();
   const [tab, setTab] = useState<"expenses" | "dues" | "shifts">("expenses");
   const [analytics, setAnalytics] = useState<AccountingAnalytics | null>(null);
   const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
@@ -59,6 +59,7 @@ export default function AdminAccountingPage() {
   const [expMethod, setExpMethod] = useState<"cash" | "bkash" | "nagad" | "card">("cash");
 
   const loadAll = useCallback(async () => {
+    if (user?.role !== "admin") return;
     try {
       const [anaRes, expRes, dueRes, shiftRes] = await Promise.all([
         apiFetch<AccountingAnalytics>("/api/admin/analytics"),
@@ -73,7 +74,7 @@ export default function AdminAccountingPage() {
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to load accounting", "error");
     }
-  }, [notify]);
+  }, [user, notify]);
 
   useEffect(() => {
     queueMicrotask(() => {
