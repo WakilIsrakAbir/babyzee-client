@@ -449,7 +449,7 @@ export function HomeSections({
               <img
                 src={optimizeWebpUrl(
                   media?.retailStoreUrl ||
-                    "https://babyzeebd.com/wp-content/uploads/2022/05/pexels-pixabay-63637.webp",
+                    "https://babyzeebd.com/wp-content/uploads/2022/05/pexels-karolina-grabowska-4964494.webp",
                   900
                 )}
                 alt="Babyzee Dhaka Outlet"

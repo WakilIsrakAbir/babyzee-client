@@ -222,85 +222,123 @@ export default function AdminOverviewPage() {
         </FadeInUp>
       </div>
 
-      {/* Graphs (1 Column Per Row for Full-Width Readability) */}
-      <div className="grid grid-cols-1 gap-6">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-          <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
-            30-Day Revenue vs Gross Profit (৳)
-          </h3>
-          <div className="h-80 w-full">
+      {/* Graphs (2-in-1 Row for Complementary Charts, Full-Width for Wide Categories) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-zinc-900">
+              30-Day Revenue vs Gross Profit (৳)
+            </h3>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+              Last 30 Days
+            </span>
+          </div>
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={graphs.dailyTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
-                <XAxis dataKey="date" tickFormatter={(d) => String(d).slice(5)} fontSize={11} />
-                <YAxis fontSize={11} />
-                <Tooltip />
-                <Legend />
+                <defs>
+                  <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#059669" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#059669" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.24} />
+                    <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(d) => String(d).slice(5)}
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <YAxis
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #E4E4E7",
+                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
                 <Area
                   type="monotone"
                   dataKey="revenue"
                   name="Revenue (৳)"
                   stroke="#059669"
-                  fill="#D1FAE5"
-                  strokeWidth={2}
+                  fill="url(#revenueGrad)"
+                  strokeWidth={2.5}
                 />
                 <Area
                   type="monotone"
                   dataKey="profit"
                   name="Gross Profit (৳)"
                   stroke="#0EA5E9"
-                  fill="#E0F2FE"
-                  strokeWidth={2}
+                  fill="url(#profitGrad)"
+                  strokeWidth={2.5}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-          <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
-            Sales by Channel: POS vs Online vs WhatsApp
-          </h3>
-          <div className="h-80 w-full">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-zinc-900">
+              Sales by Channel (POS vs Online)
+            </h3>
+            <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700">
+              14-Day Split
+            </span>
+          </div>
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={graphs.dailyTrend.slice(-14)}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
-                <XAxis dataKey="date" tickFormatter={(d) => String(d).slice(5)} fontSize={11} />
-                <YAxis fontSize={11} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="pos" stackId="a" name="POS" fill="#0EA5E9" />
-                <Bar dataKey="online" stackId="a" name="Online" fill="#059669" />
-                <Bar dataKey="whatsapp" stackId="a" name="WhatsApp" fill="#F59E0B" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(d) => String(d).slice(5)}
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <YAxis
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #E4E4E7",
+                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
+                <Bar dataKey="pos" stackId="a" name="POS" fill="#0EA5E9" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="online" stackId="a" name="Online" fill="#059669" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-          <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
-            Category-Wise Stock Valuation (Cost vs Retail)
-          </h3>
-          <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={graphs.categoryValuation}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
-                <XAxis dataKey="categoryName" fontSize={11} />
-                <YAxis fontSize={11} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="costValuation" name="Cost Value (৳)" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="retailValuation" name="Retail Value (৳)" fill="#059669" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Payment Method Breakdown (30D)
           </h3>
-          <div className="h-80 w-full">
+          <div className="h-72 w-full">
             {graphs.paymentSplit.length === 0 ? (
               <div className="flex h-full items-center justify-center text-xs text-zinc-400">
                 No payment data yet
@@ -312,38 +350,100 @@ export default function AdminOverviewPage() {
                     data={graphs.paymentSplit}
                     dataKey="value"
                     nameKey="name"
-                    innerRadius={60}
-                    outerRadius={105}
-                    paddingAngle={3}
+                    innerRadius={58}
+                    outerRadius={96}
+                    paddingAngle={4}
                   >
                     {graphs.paymentSplit.map((_, idx) => (
                       <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "1px solid #E4E4E7",
+                      boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
                 </PieChart>
               </ResponsiveContainer>
             )}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">Hourly Sales Traffic</h3>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={graphs.hourlyTraffic}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
-                <XAxis dataKey="hour" fontSize={11} />
-                <YAxis fontSize={11} />
-                <Tooltip />
-                <Bar dataKey="sales" name="Sales (৳)" fill="#0EA5E9" radius={[4, 4, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
+                <XAxis
+                  dataKey="hour"
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <YAxis
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #E4E4E7",
+                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Bar dataKey="sales" name="Sales (৳)" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs lg:col-span-2">
+          <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
+            Category-Wise Stock Valuation (Cost vs Retail)
+          </h3>
+          <div className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={graphs.categoryValuation}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
+                <XAxis
+                  dataKey="categoryName"
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <YAxis
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #E4E4E7",
+                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
+                <Bar dataKey="costValuation" name="Cost Value (৳)" fill="#94A3B8" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="retailValuation" name="Retail Value (৳)" fill="#059669" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs lg:col-span-2">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">Top Selling Products</h3>
           <div className="h-72 w-full">
             {graphs.topProducts.length === 0 ? (
@@ -353,11 +453,32 @@ export default function AdminOverviewPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={graphs.topProducts} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
-                  <XAxis type="number" fontSize={11} />
-                  <YAxis type="category" dataKey="title" width={160} fontSize={11} />
-                  <Tooltip />
-                  <Bar dataKey="revenue" name="Revenue (৳)" fill="#059669" radius={[0, 4, 4, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#F4F4F5" />
+                  <XAxis
+                    type="number"
+                    fontSize={11}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "#71717A" }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="title"
+                    width={170}
+                    fontSize={11}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "#3F3F46" }}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "1px solid #E4E4E7",
+                      boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Bar dataKey="revenue" name="Revenue (৳)" fill="#059669" radius={[0, 6, 6, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

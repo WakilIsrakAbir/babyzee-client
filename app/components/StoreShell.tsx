@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUp,
@@ -41,6 +41,7 @@ export function StoreShell({
     ? optimizeWebpUrl(siteConfig.media.headerLogoUrl, 320)
     : "/logo-babyzee.svg";
   const router = useRouter();
+  const pathname = usePathname();
   const {
     user,
     cart,
@@ -115,12 +116,6 @@ export function StoreShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-zinc-900">
-      {/* Top Announcement Strip */}
-      <div className="bg-[#7A1C3D] px-4 py-1.5 text-center text-xs font-medium text-white">
-        100% Authentic Baby Care Products • Fast Delivery All Over Bangladesh • Use code{" "}
-        <span className="rounded bg-white/15 px-1.5 py-0.5 font-bold">WELCOME10</span>
-      </div>
-
       {/* Main Sticky Header */}
       <header
         onMouseLeave={() => setHoveredCatId(null)}
@@ -263,14 +258,22 @@ export function StoreShell({
             <Link
               href="/"
               onMouseEnter={() => setHoveredCatId(null)}
-              className="transition-colors hover:text-[#7A1C3D]"
+              className={`border-b-2 py-0.5 transition-colors hover:text-[#7A1C3D] ${
+                pathname === "/"
+                  ? "border-[#7A1C3D] font-bold text-[#7A1C3D]"
+                  : "border-transparent"
+              }`}
             >
               Home
             </Link>
             <Link
               href="/shop"
               onMouseEnter={() => setHoveredCatId(null)}
-              className="transition-colors hover:text-[#7A1C3D]"
+              className={`border-b-2 py-0.5 transition-colors hover:text-[#7A1C3D] ${
+                pathname === "/shop"
+                  ? "border-[#7A1C3D] font-bold text-[#7A1C3D]"
+                  : "border-transparent"
+              }`}
             >
               All Products
             </Link>
@@ -278,6 +281,9 @@ export function StoreShell({
               const subs = childrenByParent.get(cat._id) || [];
               const hasSub = subs.length > 0;
               const isOpen = hoveredCatId === cat._id && hasSub;
+              const isActive =
+                pathname === `/category/${cat.slug}` ||
+                subs.some((s) => pathname === `/category/${s.slug}`);
               return (
                 <div
                   key={cat._id}
@@ -287,8 +293,12 @@ export function StoreShell({
                 >
                   <Link
                     href={`/category/${cat.slug}`}
-                    className={`inline-flex items-center gap-1 transition-colors hover:text-[#7A1C3D] ${
-                      isOpen ? "text-[#7A1C3D]" : ""
+                    className={`inline-flex items-center gap-1 border-b-2 py-0.5 transition-colors hover:text-[#7A1C3D] ${
+                      isActive
+                        ? "border-[#7A1C3D] font-bold text-[#7A1C3D]"
+                        : isOpen
+                        ? "border-transparent text-[#7A1C3D]"
+                        : "border-transparent"
                     }`}
                   >
                     <span>{cat.name}</span>

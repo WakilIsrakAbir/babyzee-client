@@ -25,7 +25,7 @@ const NAV_ITEMS = [
   { href: "/admin/products", label: "Products & Barcodes", icon: Package },
   { href: "/admin/hero", label: "Banners, Media & Categories", icon: ImageIcon },
   { href: "/admin/valuation", label: "Stock Valuation", icon: PieChart },
-  { href: "/admin/sales", label: "Sales & WhatsApp", icon: Receipt },
+  { href: "/admin/sales", label: "Sales History", icon: Receipt },
   { href: "/admin/accounting", label: "Accounting & Dues", icon: Calculator },
 ];
 
