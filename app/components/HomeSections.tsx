@@ -9,12 +9,42 @@ import { ProductCard } from "./ProductCard";
 import { FadeInUp } from "./MotionBits";
 
 const DEFAULT_CATEGORY_TILES = [
-  { name: "Newborn Essentials", slug: "newborn-essentials", img: "/demo/bedding-set.svg", bg: "bg-sky-50" },
-  { name: "Boys", slug: "shop-boys", img: "/demo/baby-dress.svg", bg: "bg-blue-50" },
-  { name: "Girls", slug: "shop-girls", img: "/demo/cap-towel.svg", bg: "bg-rose-50" },
-  { name: "Toys & Gifts", slug: "toys-gifts", img: "/demo/toy-car.svg", bg: "bg-amber-50" },
-  { name: "Footwear & Socks", slug: "footwear", img: "/demo/baby-blanket.svg", bg: "bg-emerald-50" },
-  { name: "Moms", slug: "moms", img: "/demo/baby-diaper.svg", bg: "bg-pink-50" },
+  {
+    name: "Newborn Essentials",
+    slug: "newborn-essentials",
+    img: "https://babyzeebd.com/wp-content/uploads/2025/11/Newborn-Essentials-315x394.jpg",
+    bg: "bg-sky-50",
+  },
+  {
+    name: "Boys",
+    slug: "shop-boys",
+    img: "https://babyzeebd.com/wp-content/uploads/2025/11/Boys-840x1050.jpg",
+    bg: "bg-blue-50",
+  },
+  {
+    name: "Girls",
+    slug: "shop-girls",
+    img: "https://babyzeebd.com/wp-content/uploads/2025/11/Girls-315x394.jpg",
+    bg: "bg-rose-50",
+  },
+  {
+    name: "Toys & Gifts",
+    slug: "toys-gifts",
+    img: "https://babyzeebd.com/wp-content/uploads/2025/11/Toys-and-Gifts-02-840x1050.jpg",
+    bg: "bg-amber-50",
+  },
+  {
+    name: "Footwear & Socks",
+    slug: "footwear",
+    img: "https://babyzeebd.com/wp-content/uploads/2025/11/Footwear-and-Socks-840x1050.jpg",
+    bg: "bg-emerald-50",
+  },
+  {
+    name: "Moms",
+    slug: "moms",
+    img: "https://babyzeebd.com/wp-content/uploads/2025/11/Moms-2-315x394.jpg",
+    bg: "bg-pink-50",
+  },
 ];
 
 const FEATURED_TABS = [
@@ -153,12 +183,12 @@ export function HomeSections({
                 className="group flex flex-col items-center text-center"
               >
                 <div
-                  className={`aspect-square w-full overflow-hidden rounded-xl border border-zinc-200/80 ${tile.bg} p-4 transition-all group-hover:border-[#7A1C3D]/40 group-hover:shadow-md`}
+                  className={`aspect-[4/5] w-full overflow-hidden rounded-xl border border-zinc-200/80 ${tile.bg} transition-all group-hover:border-[#7A1C3D]/40 group-hover:shadow-md`}
                 >
                   <img
                     src={tile.img}
                     alt={tile.name}
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <span className="mt-2.5 text-sm font-semibold text-zinc-800 group-hover:text-[#7A1C3D]">
@@ -199,15 +229,19 @@ export function HomeSections({
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="relative overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs">
+            <div className="group relative overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs">
               <span className="absolute -left-8 top-4 z-10 w-28 -rotate-45 bg-[#7A1C3D] py-1 text-center text-[11px] font-bold text-white shadow-xs">
                 Sale
               </span>
-              <div className="flex h-56 items-center justify-center bg-gradient-to-br from-sky-50 to-rose-50 p-4 sm:h-64">
+              <div className="h-64 w-full overflow-hidden bg-zinc-100 sm:h-72">
                 <img
-                  src={optimizeWebpUrl(media?.winterDealsUrl || "/demo/baby-blanket.svg", 800)}
+                  src={optimizeWebpUrl(
+                    media?.winterDealsUrl ||
+                      "https://babyzeebd.com/wp-content/uploads/2022/05/iStock-1072547000.jpg",
+                    900
+                  )}
                   alt="-20% Winter Deals"
-                  className="h-full w-auto object-contain"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
               <div className="p-6">
@@ -225,15 +259,19 @@ export function HomeSections({
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs">
+            <div className="group relative overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs">
               <span className="absolute -left-8 top-4 z-10 w-28 -rotate-45 border border-zinc-200 bg-white py-1 text-center text-[11px] font-bold text-zinc-800 shadow-xs">
                 New
               </span>
-              <div className="flex h-56 items-center justify-center bg-gradient-to-br from-zinc-100 to-slate-50 p-4 sm:h-64">
+              <div className="h-64 w-full overflow-hidden bg-zinc-100 sm:h-72">
                 <img
-                  src={optimizeWebpUrl(media?.babyBoySetUrl || "/demo/baby-dress.svg", 800)}
+                  src={optimizeWebpUrl(
+                    media?.babyBoySetUrl ||
+                      "https://babyzeebd.com/wp-content/uploads/2025/11/Baby-Complete-Set.jpg",
+                    900
+                  )}
                   alt="Complete Set For Baby Boy"
-                  className="h-full w-auto object-contain"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
               <div className="p-6">
@@ -258,13 +296,19 @@ export function HomeSections({
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-4 relative flex flex-col justify-between overflow-hidden rounded-lg border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-rose-50 p-7 text-center shadow-2xs">
-              <img
-                src={optimizeWebpUrl(media?.newbornComboUrl || "/demo/bedding-set.svg", 700)}
-                alt="Newborn Combo Set"
-                className="mx-auto h-44 w-full object-contain"
-              />
-              <div className="mt-4 rounded-xl bg-white/95 p-5 shadow-xs">
+            <div className="lg:col-span-4 group relative flex flex-col justify-between overflow-hidden rounded-lg border border-zinc-200 bg-white text-center shadow-2xs">
+              <div className="h-64 w-full flex-1 overflow-hidden bg-zinc-100">
+                <img
+                  src={optimizeWebpUrl(
+                    media?.newbornComboUrl ||
+                      "https://babyzeebd.com/wp-content/uploads/2025/10/Newborn-840x1050.webp",
+                    800
+                  )}
+                  alt="Newborn Combo Set"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="bg-white p-6">
                 <div className="text-4xl font-extrabold text-zinc-900">-30%</div>
                 <p className="mt-1 text-sm font-medium text-zinc-600">for newborn combo set</p>
                 <Link
@@ -401,11 +445,15 @@ export function HomeSections({
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-zinc-200 bg-[#F7F7F7] md:grid-cols-2">
-            <div className="flex min-h-[240px] items-center justify-center bg-gradient-to-br from-rose-50 via-white to-sky-50 p-6">
+            <div className="h-64 w-full overflow-hidden bg-zinc-200 md:h-full md:min-h-[280px]">
               <img
-                src={optimizeWebpUrl(media?.retailStoreUrl || "/demo/baby-dress.svg", 800)}
+                src={optimizeWebpUrl(
+                  media?.retailStoreUrl ||
+                    "https://babyzeebd.com/wp-content/uploads/2022/05/pexels-pixabay-63637.webp",
+                  900
+                )}
                 alt="Babyzee Dhaka Outlet"
-                className="h-56 w-auto object-contain"
+                className="h-full w-full object-cover"
               />
             </div>
             <div className="flex flex-col items-start justify-center p-8 sm:p-12">
@@ -436,30 +484,46 @@ export function HomeSections({
                 title: "New Arrivals",
                 desc: "Get our newest authentic baby products here.",
                 href: "/shop?sort=newest",
-                img: optimizeWebpUrl(media?.newArrivalsUrl || "/demo/baby-diaper.svg", 600),
+                img: optimizeWebpUrl(
+                  media?.newArrivalsUrl ||
+                    "https://babyzeebd.com/wp-content/uploads/2025/11/New-Products.jpg",
+                  700
+                ),
                 bg: "bg-rose-50/70",
               },
               {
                 title: "Let’s Play",
                 desc: "Shop our incredible range of safe toys for toddlers, babies & kids!",
                 href: "/category/toys-gifts",
-                img: optimizeWebpUrl(media?.letsPlayUrl || "/demo/toy-car.svg", 600),
+                img: optimizeWebpUrl(
+                  media?.letsPlayUrl ||
+                    "https://babyzeebd.com/wp-content/uploads/2025/11/Lets-Play.jpg",
+                  700
+                ),
                 bg: "bg-amber-50/70",
               },
               {
                 title: "Seasonal Look Book",
                 desc: "Explore our soft breathable cotton & winter newborn collection.",
                 href: "/category/boys-girls",
-                img: optimizeWebpUrl(media?.seasonalLookbookUrl || "/demo/cap-towel.svg", 600),
+                img: optimizeWebpUrl(
+                  media?.seasonalLookbookUrl ||
+                    "https://babyzeebd.com/wp-content/uploads/2022/05/pexels-cottonbro-8141984.jpg",
+                  700
+                ),
                 bg: "bg-sky-50/70",
               },
             ].map((card) => (
               <div
                 key={card.title}
-                className="overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs"
+                className="group overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs"
               >
-                <div className={`flex h-52 items-center justify-center p-4 ${card.bg}`}>
-                  <img src={card.img} alt={card.title} className="h-full w-auto object-contain" />
+                <div className={`h-56 w-full overflow-hidden ${card.bg}`}>
+                  <img
+                    src={card.img}
+                    alt={card.title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
                 <div className="p-5">
                   <h3 className="text-lg font-extrabold text-zinc-900">{card.title}</h3>

@@ -42,14 +42,14 @@ export function ProductCard({
         <span>Buy via WhatsApp</span>
       </button>
 
-      {/* Square Image + Sale Circle + Hover Select Options / Add to Cart */}
-      <div className="relative aspect-square w-full overflow-hidden bg-white">
+      {/* 4:5 Portrait/Full-Bleed Image + Sale Circle + Hover Select Options / Add to Cart */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-zinc-50">
         <Link href={`/product/${product.slug}`} className="block h-full w-full">
           <img
             src={imgUrl}
             alt={product.images[0]?.alt || product.title}
             loading="lazy"
-            className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
 
