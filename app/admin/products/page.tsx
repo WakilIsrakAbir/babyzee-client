@@ -446,12 +446,11 @@ export default function AdminProductsPage() {
           </div>
         </div>
 
-        {/* Stock Filter & Storefront Out-of-Stock Visibility Control */}
+        {/* Stock Filter */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {(
               [
-                { id: "", label: "All Products" },
                 { id: "in", label: "In Stock" },
                 { id: "low", label: "Low Stock (≤5)" },
                 { id: "out", label: "Out of Stock" },
@@ -460,7 +459,7 @@ export default function AdminProductsPage() {
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setStockFilter(opt.id)}
+                onClick={() => setStockFilter((prev) => (prev === opt.id ? "" : opt.id))}
                 className={`rounded-lg px-3 py-1.5 font-bold transition-colors ${
                   stockFilter === opt.id
                     ? "bg-emerald-600 text-white"
@@ -471,19 +470,6 @@ export default function AdminProductsPage() {
               </button>
             ))}
           </div>
-
-          <Switch
-            isSelected={showOutOfStockOnStore}
-            onChange={toggleOutOfStockVisibility}
-            size="sm"
-          >
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-            <Switch.Content className="text-xs font-bold text-zinc-700">
-              Show Out-of-Stock Products on Storefront
-            </Switch.Content>
-          </Switch>
         </div>
 
         {/* Category-Wise Product Count Pills */}
@@ -730,59 +716,13 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-6">
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={isDeal}
-                      onClick={() => setIsDeal((v) => !v)}
-                      className="inline-flex cursor-pointer items-center gap-2.5 select-none"
-                    >
-                      <span
-                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                          isDeal ? "bg-emerald-600" : "bg-zinc-300"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
-                            isDeal ? "translate-x-4" : "translate-x-0.5"
-                          }`}
-                        />
-                      </span>
-                      <span className="font-bold text-zinc-700">Show in Deals Carousel</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={isFeatured}
-                      onClick={() => setIsFeatured((v) => !v)}
-                      className="inline-flex cursor-pointer items-center gap-2.5 select-none"
-                    >
-                      <span
-                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                          isFeatured ? "bg-emerald-600" : "bg-zinc-300"
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
-                            isFeatured ? "translate-x-4" : "translate-x-0.5"
-                          }`}
-                        />
-                      </span>
-                      <span className="font-bold text-zinc-700">Featured Product</span>
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <label className="font-bold text-zinc-700">Brand</label>
-                    <input
-                      value={brand}
-                      onChange={(e) => setBrand(e.target.value)}
-                      className="w-40 rounded-lg border border-zinc-300 px-3 py-1.5 focus:border-emerald-600 focus:outline-none"
-                    />
-                  </div>
+                <div className="flex items-center gap-2">
+                  <label className="font-bold text-zinc-700">Brand</label>
+                  <input
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    className="w-48 rounded-lg border border-zinc-300 px-3 py-1.5 focus:border-emerald-600 focus:outline-none"
+                  />
                 </div>
 
                 {/* Cloudinary WebP Images */}

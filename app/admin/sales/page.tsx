@@ -21,7 +21,6 @@ const STATUS_OPTIONS = [
 export default function AdminSalesPage() {
   const { user, notify } = useStore();
   const [sales, setSales] = useState<SaleRecord[]>([]);
-  const [channel, setChannel] = useState<"" | "pos" | "online" | "whatsapp">("");
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(true);
   const [printSale, setPrintSale] = useState<SaleRecord | null>(null);
@@ -31,7 +30,7 @@ export default function AdminSalesPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
-      if (channel) params.set("channel", channel);
+      params.set("channel", "pos");
       if (q) params.set("q", q);
       const res = await apiFetch<SaleRecord[]>(`/api/admin/sales?${params.toString()}`);
       setSales(res.data);
@@ -40,7 +39,7 @@ export default function AdminSalesPage() {
     } finally {
       setLoading(false);
     }
-  }, [channel, q, user, notify]);
+  }, [q, user, notify]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -70,28 +69,10 @@ export default function AdminSalesPage() {
     <div className="space-y-5">
       {/* Filter Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4 print:hidden">
-        <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              { id: "", label: "All Channels" },
-              { id: "pos", label: "POS Sales" },
-              { id: "online", label: "Online Orders" },
-              { id: "whatsapp", label: "WhatsApp Orders" },
-            ] as const
-          ).map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setChannel(t.id)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
-                channel === t.id
-                  ? "bg-emerald-600 text-white"
-                  : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <span className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white">
+            POS Sales History
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
