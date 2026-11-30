@@ -3,8 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -460,75 +458,8 @@ export default function AdminOverviewPage() {
         </div>
       )}
 
-      {/* Graphs (2-in-1 Row for Complementary Charts, Full-Width for Wide Categories) */}
+      {/* Graphs (2-in-1 Row for Complementary Charts) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
-          <div className="mb-4 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-zinc-900">
-              30-Day Revenue vs Gross Profit (৳)
-            </h3>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-              Last 30 Days
-            </span>
-          </div>
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={graphs.dailyTrend}>
-                <defs>
-                  <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#059669" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#059669" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="profitGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.24} />
-                    <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={(d) => String(d).slice(5)}
-                  fontSize={11}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#71717A" }}
-                />
-                <YAxis
-                  fontSize={11}
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#71717A" }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "12px",
-                    border: "1px solid #E4E4E7",
-                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
-                    fontSize: "12px",
-                  }}
-                />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
-                <Area
-                  type="monotone"
-                  dataKey="revenue"
-                  name="Revenue (৳)"
-                  stroke="#059669"
-                  fill="url(#revenueGrad)"
-                  strokeWidth={2.5}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="profit"
-                  name="Gross Profit (৳)"
-                  stroke="#0EA5E9"
-                  fill="url(#profitGrad)"
-                  strokeWidth={2.5}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <div className="mb-4 flex items-center justify-between">
             <h3 className="text-sm font-extrabold text-zinc-900">
