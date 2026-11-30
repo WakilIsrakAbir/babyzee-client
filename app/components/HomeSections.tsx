@@ -157,17 +157,8 @@ export function HomeSections({
         bg: tile.bg,
       };
     });
-    const knownSlugs = new Set(core.map((t) => t.slug));
-    const extras = categories
-      .filter((c) => !c.parentId && !knownSlugs.has(c.slug) && c.imageUrl)
-      .map((c) => ({
-        name: c.name,
-        slug: c.slug,
-        img: optimizeWebpUrl(c.imageUrl, 480),
-        bg: "bg-zinc-50",
-      }));
-    return [...core, ...extras].slice(0, 12);
-  }, [catBySlug, categories]);
+    return core;
+  }, [catBySlug]);
 
   return (
     <div className="space-y-12 pb-8">

@@ -540,7 +540,13 @@ export default function AdminHeroAndMediaPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((cat) => (
+          {categories
+            .filter((cat) =>
+              ["newborn-essentials", "shop-boys", "shop-girls", "toys-gifts", "footwear", "moms"].includes(
+                cat.slug
+              )
+            )
+            .map((cat) => (
             <div
               key={cat._id}
               className="flex items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4"
