@@ -375,7 +375,21 @@ export default function AdminHeroAndMediaPage() {
           [
             { id: "hero", label: `Hero Carousel (${banners.length})` },
             { id: "static", label: `Storefront Static Images (${MEDIA_SLOTS.length})` },
-            { id: "categories", label: `Category Images (${categories.length})` },
+            {
+              id: "categories",
+              label: `Category Images (${
+                categories.filter((cat) =>
+                  [
+                    "newborn-essentials",
+                    "shop-boys",
+                    "shop-girls",
+                    "toys-gifts",
+                    "footwear",
+                    "moms",
+                  ].includes(cat.slug)
+                ).length
+              })`,
+            },
           ] as const
         ).map((t) => (
           <button
