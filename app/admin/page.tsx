@@ -36,6 +36,9 @@ interface AnalyticsData {
     todaySales: number;
     todayProfit: number;
     todayOrders: number;
+    todayPos?: number;
+    todayOnline?: number;
+    todayWhatsapp?: number;
     revenue30d: number;
     cogs30d: number;
     grossProfit30d: number;
@@ -160,6 +163,10 @@ export default function AdminOverviewPage() {
           <p className="mt-1 text-xs text-zinc-500">
             {kpis.todayOrders} orders • Gross Profit{" "}
             <strong className="text-emerald-700">{formatBdt(kpis.todayProfit)}</strong>
+          </p>
+          <p className="mt-1 text-[11px] font-medium text-zinc-400">
+            POS {formatBdt(kpis.todayPos || 0)} • Web {formatBdt(kpis.todayOnline || 0)} • WA{" "}
+            {formatBdt(kpis.todayWhatsapp || 0)}
           </p>
         </FadeInUp>
 

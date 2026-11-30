@@ -252,6 +252,11 @@ export default function PosTerminalPage() {
     let lastTime = 0;
 
     function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "F2") {
+        e.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
       const target = e.target as HTMLElement | null;
       const isOtherInput =
         target &&

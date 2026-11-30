@@ -70,6 +70,13 @@ export default function AdminProductsPage() {
   const [stickers, setStickers] = useState<StickerItem[]>([]);
   const [barcodeModalOpen, setBarcodeModalOpen] = useState(false);
 
+  // Quick Category Modal State
+  const [catModalOpen, setCatModalOpen] = useState(false);
+  const [catName, setCatName] = useState("");
+  const [catNameBn, setCatNameBn] = useState("");
+  const [catParentId, setCatParentId] = useState("");
+  const [imageUrlInput, setImageUrlInput] = useState("");
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
@@ -267,6 +274,15 @@ export default function AdminProductsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCatModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
+          >
+            <Plus className="h-3.5 w-3.5 text-sky-600" />
+            <span>Category</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setDiscountOpen(true)}
@@ -507,6 +523,32 @@ export default function AdminProductsPage() {
                         className="hidden"
                       />
                     </label>
+                  </div>
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      value={imageUrlInput}
+                      onChange={(e) => setImageUrlInput(e.target.value)}
+                      placeholder="Or paste .webp image URL directly..."
+                      className="flex-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!imageUrlInput.trim()) return;
+                        setImages((prev) => [
+                          ...prev,
+                          {
+                            publicId: `ext/${Date.now()}`,
+                            url: imageUrlInput.trim(),
+                            alt: title,
+                          },
+                        ]);
+                        setImageUrlInput("");
+                      }}
+                      className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-bold text-zinc-700 hover:bg-zinc-100"
+                    >
+                      Add URL
+                    </button>
                   </div>
                   {images.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2.5">
@@ -828,6 +870,89 @@ export default function AdminProductsPage() {
                   <span>Print Sticker Sheet</span>
                 </button>
               </div>
+            </Modal.Body>
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
+
+      {/* Quick Create Category Modal */}
+      <Modal.Backdrop isOpen={catModalOpen} onOpenChange={setCatModalOpen}>
+        <Modal.Container>
+          <Modal.Dialog className="max-w-md rounded-2xl bg-white p-6">
+            <Modal.Header>
+              <Modal.Heading className="text-base font-extrabold text-zinc-900">
+                Add Category / Subcategory
+              </Modal.Heading>
+              <Modal.CloseTrigger />
+            </Modal.Header>
+            <Modal.Body>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  try {
+                    await apiFetch("/api/admin/categories", {
+                      method: "POST",
+                      body: JSON.stringify({
+                        name: catName,
+                        nameBn: catNameBn,
+                        parentId: catParentId || null,
+                      }),
+                    });
+                    setCatName("");
+                    setCatNameBn("");
+                    setCatParentId("");
+                    setCatModalOpen(false);
+                    notify("Category created", "success");
+                    loadData();
+                  } catch (err) {
+                    notify(err instanceof Error ? err.message : "Failed", "error");
+                  }
+                }}
+                className="mt-2 space-y-3 text-xs"
+              >
+                <div>
+                  <label className="mb-1 block font-bold text-zinc-700">Category Name *</label>
+                  <input
+                    required
+                    value={catName}
+                    onChange={(e) => setCatName(e.target.value)}
+                    placeholder="e.g. Feeding Bottles"
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold text-zinc-700">Bangla Name</label>
+                  <input
+                    value={catNameBn}
+                    onChange={(e) => setCatNameBn(e.target.value)}
+                    placeholder="e.g. ফিডিং বোতল"
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-bold text-zinc-700">
+                    Parent Category (optional)
+                  </label>
+                  <select
+                    value={catParentId}
+                    onChange={(e) => setCatParentId(e.target.value)}
+                    className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+                  >
+                    <option value="">Top-Level Category</option>
+                    {topCategories.map((c) => (
+                      <option key={c._id} value={c._id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-[#7A1C3D] py-2.5 font-bold text-white"
+                >
+                  Save Category
+                </button>
+              </form>
             </Modal.Body>
           </Modal.Dialog>
         </Modal.Container>

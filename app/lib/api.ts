@@ -14,6 +14,16 @@ export interface Category {
   isActive: boolean;
 }
 
+export interface HeroBanner {
+  _id: string;
+  title: string;
+  imageUrl: string;
+  publicId?: string;
+  linkUrl: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
 export interface ProductVariant {
   sku: string;
   barcode?: string;

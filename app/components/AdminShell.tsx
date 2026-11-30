@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   Calculator,
+  Image as ImageIcon,
   LogOut,
   Menu,
   Package,
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Overview & Graphs", icon: BarChart3 },
   { href: "/admin/pos", label: "POS Terminal", icon: ScanBarcode, badge: "LIVE" },
   { href: "/admin/products", label: "Products & Barcodes", icon: Package },
+  { href: "/admin/hero", label: "Hero Banners", icon: ImageIcon },
   { href: "/admin/valuation", label: "Stock Valuation", icon: PieChart },
   { href: "/admin/sales", label: "Sales & WhatsApp", icon: Receipt },
   { href: "/admin/accounting", label: "Accounting & Dues", icon: Calculator },
