@@ -15,6 +15,7 @@ import {
   ScanBarcode,
   ShoppingBag,
   Store,
+  Users,
   X,
 } from "lucide-react";
 import { useStore } from "../lib/store";
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Overview & Graphs", icon: BarChart3 },
   { href: "/admin/pos", label: "POS Terminal", icon: ScanBarcode, badge: "LIVE" },
   { href: "/admin/orders", label: "Online Orders", icon: ShoppingBag },
+  { href: "/admin/customers", label: "Customers & Users", icon: Users },
   { href: "/admin/products", label: "Products & Barcodes", icon: Package },
   { href: "/admin/hero", label: "Banners, Media & Categories", icon: ImageIcon },
   { href: "/admin/valuation", label: "Stock Valuation", icon: PieChart },

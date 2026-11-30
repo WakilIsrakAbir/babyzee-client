@@ -32,17 +32,51 @@ export default function AccountPage() {
   const [tab, setTab] = useState<"orders" | "history" | "wishlist" | "profile">("orders");
   const [submitting, setSubmitting] = useState(false);
 
+  // Editable Profile State
+  const [profName, setProfName] = useState("");
+  const [profPhone, setProfPhone] = useState("");
+  const [profEmail, setProfEmail] = useState("");
+  const [profPassword, setProfPassword] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+
   useEffect(() => {
     if (user?.role === "admin") {
       router.replace("/admin");
       return;
     }
     if (user) {
+      setProfName(user.name || "");
+      setProfPhone(user.phone || "");
+      setProfEmail(user.email || "");
       apiFetch<SaleRecord[]>("/api/orders/my")
         .then((res) => setOrders(res.data.filter((o) => o.channel === "online")))
         .catch(() => {});
     }
   }, [user, router]);
+
+  async function handleSaveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      const payload: Record<string, string> = {
+        name: profName.trim(),
+      };
+      if (profPhone.trim()) payload.phone = profPhone.trim();
+      if (profEmail.trim()) payload.email = profEmail.trim();
+      if (profPassword.trim()) payload.password = profPassword.trim();
+      await apiFetch("/api/auth/me", {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      });
+      await refreshUser();
+      setProfPassword("");
+      notify("Profile updated successfully!", "success");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to update profile", "error");
+    } finally {
+      setSavingProfile(false);
+    }
+  }
 
   async function handleAuth(e: React.FormEvent) {
     e.preventDefault();
@@ -494,20 +528,73 @@ export default function AccountPage() {
           )}
 
           {tab === "profile" && (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-700 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-zinc-900">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                <span>Account Profile &amp; Security</span>
+            <form
+              onSubmit={handleSaveProfile}
+              className="max-w-xl space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 text-sm text-zinc-700"
+            >
+              <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                <div className="flex items-center gap-2 font-bold text-zinc-900">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <span>Account Profile &amp; Security</span>
+                </div>
+                <span className="rounded-full bg-zinc-900 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                  {user.role}
+                </span>
               </div>
-              <p>
-                Name: <strong className="text-zinc-900">{user.name}</strong>
-              </p>
-              <p>Phone: {user.phone || "Not set"}</p>
-              <p>Email: {user.email || "Not set"}</p>
-              <p>
-                Role: <strong className="uppercase text-zinc-900">{user.role}</strong>
-              </p>
-            </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-zinc-700">Full Name</label>
+                <input
+                  required
+                  value={profName}
+                  onChange={(e) => setProfName(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-[#7A1C3D] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-zinc-700">Phone (+880)</label>
+                <input
+                  value={profPhone}
+                  onChange={(e) => setProfPhone(e.target.value)}
+                  placeholder="017XXXXXXXX"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-[#7A1C3D] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-zinc-700">Email</label>
+                <input
+                  type="email"
+                  value={profEmail}
+                  onChange={(e) => setProfEmail(e.target.value)}
+                  placeholder="email@example.com"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-[#7A1C3D] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-zinc-700">
+                  New Password (leave blank to keep current)
+                </label>
+                <input
+                  type="password"
+                  minLength={6}
+                  value={profPassword}
+                  onChange={(e) => setProfPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-[#7A1C3D] focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={savingProfile}
+                className="rounded-xl bg-[#7A1C3D] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#5E142E] disabled:opacity-50"
+              >
+                {savingProfile ? "Saving..." : "Save Profile Changes"}
+              </button>
+            </form>
           )}
       </main>
     </div>
