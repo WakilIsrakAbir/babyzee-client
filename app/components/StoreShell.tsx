@@ -115,7 +115,7 @@ export function StoreShell({
     router.push(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : "/shop");
   }
 
-  if (pathname === "/account" && !authLoading && !user) {
+  if (pathname === "/account") {
     return <div className="min-h-screen bg-zinc-50 text-zinc-900">{children}</div>;
   }
 

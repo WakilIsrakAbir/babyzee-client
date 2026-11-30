@@ -6,12 +6,11 @@ import { useRouter } from "next/navigation";
 import {
   Check,
   Heart,
-  LayoutDashboard,
+  History,
   LogOut,
   Package,
-  ScanBarcode,
   ShieldCheck,
-  ShoppingBag,
+  Store,
   User,
 } from "lucide-react";
 import { apiFetch, Product, SaleRecord } from "../../lib/api";
@@ -30,7 +29,7 @@ export default function AccountPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [orders, setOrders] = useState<SaleRecord[]>([]);
-  const [tab, setTab] = useState<"orders" | "wishlist" | "profile">("orders");
+  const [tab, setTab] = useState<"orders" | "history" | "wishlist" | "profile">("orders");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -191,26 +190,39 @@ export default function AccountPage() {
   const wishlistProducts = (user.wishlist || []).filter(
     (w): w is Product => typeof w === "object" && "_id" in w
   );
+  const completedPurchases = orders.filter(
+    (o) => o.status === "delivered" || o.status === "completed"
+  );
+  const totalSpent = completedPurchases.reduce((acc, o) => acc + (o.grandTotal || 0), 0);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Customer Account Menu Sidebar */}
-        <aside className="lg:col-span-3">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <div className="flex items-center gap-3 border-b border-zinc-100 pb-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-100 text-[#7A1C3D]">
+    <div className="flex min-h-screen flex-col bg-zinc-50 lg:flex-row">
+      {/* Full-Height Customer Portal Sidebar */}
+      <aside className="w-full shrink-0 border-b border-zinc-200 bg-white lg:w-64 lg:border-b-0 lg:border-r">
+        <div className="flex h-full flex-col justify-between p-5">
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <Link href="/" className="flex items-center gap-2">
+                <img src="/logo-babyzee.svg" alt="Babyzee BD" className="h-8 w-auto" />
+              </Link>
+              <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-[#7A1C3D]">
+                CUSTOMER
+              </span>
+            </div>
+
+            <div className="mb-5 flex items-center gap-3 rounded-xl border border-zinc-100 bg-zinc-50 p-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-100 text-[#7A1C3D]">
                 <User className="h-5 w-5" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-extrabold text-zinc-900">{user.name}</p>
-                <span className="inline-block rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
-                  {user.role}
-                </span>
+                <p className="truncate text-xs font-extrabold text-zinc-900">{user.name}</p>
+                <p className="truncate text-[11px] text-zinc-500">
+                  {user.phone || user.email || "Verified Customer"}
+                </p>
               </div>
             </div>
 
-            <nav className="mt-4 space-y-1 text-xs font-bold">
+            <nav className="space-y-1 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setTab("orders")}
@@ -226,6 +238,23 @@ export default function AccountPage() {
                 </span>
                 <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px]">
                   {orders.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("history")}
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left ${
+                  tab === "history"
+                    ? "bg-[#7A1C3D] text-white"
+                    : "text-zinc-700 hover:bg-zinc-100"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <History className="h-4 w-4" />
+                  <span>Purchase History</span>
+                </span>
+                <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px]">
+                  {completedPurchases.length}
                 </span>
               </button>
               <button
@@ -257,24 +286,51 @@ export default function AccountPage() {
                 <User className="h-4 w-4" />
                 <span>Profile</span>
               </button>
-
-              <button
-                type="button"
-                onClick={logout}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-rose-600 hover:bg-rose-50"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Sign Out</span>
-              </button>
             </nav>
           </div>
-        </aside>
 
-        {/* Main Content */}
-        <div className="lg:col-span-9">
-          {tab === "orders" && (
-            <div className="space-y-4">
-              <h2 className="text-lg font-extrabold text-zinc-900">My Online Orders</h2>
+          <div className="mt-6 space-y-1.5 border-t border-zinc-200 pt-4 text-xs font-bold">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-zinc-600 hover:bg-zinc-100"
+            >
+              <Store className="h-4 w-4" />
+              <span>Back to Store</span>
+            </Link>
+            <button
+              type="button"
+              onClick={logout}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-rose-600 hover:bg-rose-50"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Full-Page Customer Workspace */}
+      <main className="flex-1 p-5 sm:p-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
+          <h1 className="text-xl font-extrabold text-zinc-900">
+            {tab === "orders"
+              ? "My Online Orders"
+              : tab === "history"
+              ? "Purchase History"
+              : tab === "wishlist"
+              ? "My Wishlist"
+              : "Customer Profile"}
+          </h1>
+          <Link
+            href="/shop"
+            className="rounded-xl bg-[#7A1C3D] px-4 py-2 text-xs font-bold text-white hover:bg-[#5E142E]"
+          >
+            Continue Shopping
+          </Link>
+        </div>
+
+        {tab === "orders" && (
+          <div className="space-y-4">
               {orders.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-zinc-300 bg-white py-14 text-center">
                   <Package className="mx-auto h-10 w-10 text-zinc-300" />
@@ -365,15 +421,70 @@ export default function AccountPage() {
             </div>
           )}
 
+          {tab === "history" && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+                  <p className="text-xs font-bold uppercase text-zinc-500">Completed Purchases</p>
+                  <p className="mt-1 text-2xl font-extrabold text-zinc-900">
+                    {completedPurchases.length}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+                  <p className="text-xs font-bold uppercase text-zinc-500">Total Spent</p>
+                  <p className="mt-1 text-2xl font-extrabold text-[#7A1C3D]">
+                    {formatBdt(totalSpent)}
+                  </p>
+                </div>
+              </div>
+
+              {completedPurchases.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-zinc-300 bg-white py-14 text-center text-sm text-zinc-500">
+                  No completed purchases yet. Delivered orders appear here automatically.
+                </div>
+              ) : (
+                <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-bold uppercase text-zinc-500">
+                      <tr>
+                        <th className="px-4 py-3">Invoice</th>
+                        <th className="px-4 py-3">Date</th>
+                        <th className="px-4 py-3">Items</th>
+                        <th className="px-4 py-3 text-right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {completedPurchases.map((ord) => (
+                        <tr key={ord._id} className="hover:bg-zinc-50/70">
+                          <td className="px-4 py-3 font-mono font-bold text-zinc-900">
+                            {ord.invoiceNo}
+                          </td>
+                          <td className="px-4 py-3 text-zinc-500">
+                            {new Date(ord.createdAt).toLocaleDateString("en-BD")}
+                          </td>
+                          <td className="px-4 py-3 text-zinc-700">
+                            {ord.items.map((it) => `${it.title} × ${it.qty}`).join(", ")}
+                          </td>
+                          <td className="px-4 py-3 text-right font-extrabold text-[#7A1C3D]">
+                            {formatBdt(ord.grandTotal)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
           {tab === "wishlist" && (
             <div className="space-y-4">
-              <h2 className="text-lg font-extrabold text-zinc-900">My Wishlist</h2>
               {wishlistProducts.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-zinc-300 bg-white py-14 text-center text-sm text-zinc-500">
                   Your wishlist is empty.
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {wishlistProducts.map((p) => (
                     <ProductCard key={p._id} product={p} />
                   ))}
@@ -398,8 +509,7 @@ export default function AccountPage() {
               </p>
             </div>
           )}
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
