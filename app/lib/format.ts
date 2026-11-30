@@ -52,7 +52,7 @@ export function buildWhatsappDirectLink(params: {
   variantLabel?: string;
   qty?: number;
 }): string {
-  const phone = (params.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801700000000").replace(
+  const phone = (params.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801719618153").replace(
     /\D/g,
     ""
   );

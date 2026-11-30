@@ -1,10 +1,11 @@
 import React, { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, CheckCircle2, ShieldCheck, Truck } from "lucide-react";
 import { API_BASE, Category, Product } from "../lib/api";
 import { ProductCard } from "../components/ProductCard";
 import { FadeInUp } from "../components/MotionBits";
+import { HeroCarousel } from "../components/HeroCarousel";
 
 interface HomePayload {
   categories: Category[];
@@ -32,64 +33,8 @@ async function HomeContent() {
 
   return (
     <div className="space-y-12 pb-10">
-      {/* Hero Banner inspired by babyzeebd.com */}
-      <section className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-2xl border border-rose-100 bg-gradient-to-r from-[#FDE7F0] via-[#FFF4F8] to-[#EBF7FF] px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 space-y-4 text-center lg:text-left">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#7A1C3D] shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-sky-500" />
-                <span>100% Authentic Baby Care Store BD</span>
-              </span>
-              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-zinc-900 sm:text-4xl lg:text-5xl">
-                আপনার বেবির জন্য{" "}
-                <span className="text-[#0EA5E9]">১০০% অথেন্টিক</span> ও{" "}
-                <span className="text-[#7A1C3D]">সফট কেয়ার</span> প্রোডাক্ট
-              </h1>
-              <p className="mx-auto max-w-xl text-sm leading-relaxed text-zinc-700 sm:text-base lg:mx-0">
-                নিউবর্ন থেকে ৫ বছর বয়স পর্যন্ত বাচ্চার সব প্রয়োজন এক জায়গায় — soft cotton towels,
-                mosquito net bedding, winter blankets, diapers &amp; safe toys.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2 lg:justify-start">
-                <Link
-                  href="/shop"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1E293B] px-7 py-3 text-sm font-bold text-amber-300 shadow-md transition-transform hover:scale-[1.02] hover:bg-zinc-900"
-                >
-                  <span>এখনই অর্ডার করুন</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/shop?deal=true"
-                  className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-white px-6 py-3 text-sm font-bold text-[#7A1C3D] hover:bg-rose-50"
-                >
-                  Explore Hot Deals
-                </Link>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 flex items-center justify-center gap-4">
-              <div className="grid grid-cols-2 gap-3 w-full max-w-sm">
-                <div className="rounded-2xl bg-white/95 p-3 shadow-sm border border-rose-100">
-                  <img
-                    src="/demo/cap-towel.svg"
-                    alt="Newborn Cap Towel"
-                    className="h-32 w-full object-contain"
-                  />
-                  <p className="mt-2 text-center text-xs font-bold text-zinc-800">Cap Towels</p>
-                </div>
-                <div className="rounded-2xl bg-white/95 p-3 shadow-sm border border-sky-100 translate-y-4">
-                  <img
-                    src="/demo/baby-blanket.svg"
-                    alt="Soft Baby Blanket"
-                    className="h-32 w-full object-contain"
-                  />
-                  <p className="mt-2 text-center text-xs font-bold text-zinc-800">Winter Blankets</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Auto-rotating Hero Banner Carousel using public/hero/*.webp */}
+      <HeroCarousel />
 
       {/* Categories Strip */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">

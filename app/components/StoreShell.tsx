@@ -7,11 +7,15 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUp,
   ChevronDown,
+  ChevronsRight,
   Heart,
   LayoutDashboard,
+  Mail,
+  MapPin,
   Menu,
   MessageCircle,
   Minus,
+  Phone,
   Plus,
   Search,
   ShoppingBag,
@@ -50,6 +54,14 @@ export function StoreShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hoveredCatId, setHoveredCatId] = useState<string | null>(null);
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+
+  const STORE_MAP_LINK =
+    "https://www.google.com/maps/place/23%C2%B044'45.7%22N+90%C2%B020'57.2%22E/@23.746039,90.349212,1518m/data=!3m1!1e3!4m4!3m3!8m2!3d23.7460388!4d90.3492115?hl=en-GB&entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D";
+  const WHATSAPP_NUM = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801719618153").replace(
+    /\D/g,
+    ""
+  );
 
   const topCategories = useMemo(
     () => categories.filter((c) => !c.parentId).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -331,88 +343,186 @@ export function StoreShell({
       {/* Main Content */}
       <main className="flex-1">{children}</main>
 
-      {/* Editorial Clean Footer */}
-      <footer className="mt-16 border-t border-zinc-200 bg-zinc-50/80 pb-20 pt-12 lg:pb-10 print:hidden">
+      {/* Editorial Storefront Footer */}
+      <footer className="mt-16 border-t border-zinc-200 bg-white pb-24 pt-12 lg:pb-10 print:hidden">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+          {/* Useful Links */}
           <div>
-            <img src="/logo-babyzee.svg" alt="Babyzee BD" className="h-10 w-auto" />
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-              100% authentic newborn essentials, soft care apparel, diapers, blankets, and safe toys
-              for babies aged 0 to 5 years across Bangladesh.
-            </p>
+            <h3 className="font-mono text-xs font-bold tracking-[0.12em] text-zinc-900">
+              Useful links
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-zinc-600">
+              {[
+                { label: "Our Story", href: "/shop" },
+                { label: "Our blog", href: "/shop?deal=true" },
+                { label: "Contact", href: `https://wa.me/${WHATSAPP_NUM}`, external: true },
+                { label: "Size Charts", href: "/product/cap-tawal-36-36" },
+                { label: "Track Order", href: "/account" },
+                { label: "Return & Cancellations", href: "/account" },
+              ].map((item) => (
+                <li key={item.label}>
+                  {item.external ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 transition-colors hover:text-[#7A1C3D]"
+                    >
+                      <ChevronsRight className="h-3.5 w-3.5 text-zinc-800" />
+                      <span>{item.label}</span>
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center gap-2 transition-colors hover:text-[#7A1C3D]"
+                    >
+                      <ChevronsRight className="h-3.5 w-3.5 text-zinc-800" />
+                      <span>{item.label}</span>
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
 
+          {/* Categories */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-900">Categories</h3>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-600">
-              <li>
-                <Link href="/shop" className="hover:text-[#7A1C3D]">
-                  All Products
-                </Link>
-              </li>
-              {topCategories.slice(0, 5).map((c) => (
-                <li key={c._id}>
-                  <Link href={`/category/${c.slug}`} className="hover:text-[#7A1C3D]">
-                    {c.name}
+            <h3 className="font-mono text-xs font-bold tracking-[0.12em] text-zinc-900">
+              Categories
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-zinc-600">
+              {[
+                { label: "Newborn Essentials", href: "/category/newborn-essentials" },
+                { label: "Girls", href: "/category/boys-girls" },
+                { label: "Boys", href: "/category/boys-girls" },
+                { label: "Toys & Gifts", href: "/category/toys-gifts" },
+                { label: "Moms", href: "/category/moms" },
+              ].map((cat) => (
+                <li key={cat.label}>
+                  <Link
+                    href={cat.href}
+                    className="inline-flex items-center gap-2 transition-colors hover:text-[#7A1C3D]"
+                  >
+                    <ChevronsRight className="h-3.5 w-3.5 text-zinc-800" />
+                    <span>{cat.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
+          {/* Contact Us */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-900">
-              Customer Care
+            <h3 className="font-mono text-xs font-bold tracking-[0.12em] text-zinc-900">
+              Contact us
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-zinc-600">
-              <li>
-                <Link href="/account" className="hover:text-[#7A1C3D]">
-                  My Account &amp; Orders
-                </Link>
-              </li>
-              <li>
-                <Link href="/checkout" className="hover:text-[#7A1C3D]">
-                  Checkout &amp; Delivery Info
-                </Link>
-              </li>
-              <li>
-                <Link href="/shop?deal=true" className="hover:text-[#7A1C3D]">
-                  Hot Deals &amp; Combo Offers
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/pos" className="hover:text-[#7A1C3D]">
-                  Staff / POS Portal
-                </Link>
-              </li>
-            </ul>
+            <div className="mt-4 space-y-3.5 text-sm text-zinc-600">
+              <a
+                href={STORE_MAP_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-2.5 leading-relaxed transition-colors hover:text-[#7A1C3D]"
+              >
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-zinc-700" />
+                <span>Modina Shopping Complex, Bosila City Developers, Mohammadpur</span>
+              </a>
+
+              <a
+                href="tel:+8801719618153"
+                className="flex items-center gap-2.5 transition-colors hover:text-[#7A1C3D]"
+              >
+                <Phone className="h-4 w-4 shrink-0 text-zinc-700" />
+                <span>Phone: 01719-618153</span>
+              </a>
+
+              <a
+                href="mailto:babyzeebd@gmail.com"
+                className="flex items-center gap-2.5 transition-colors hover:text-[#7A1C3D]"
+              >
+                <Mail className="h-4 w-4 shrink-0 text-zinc-700" />
+                <span>babyzeebd@gmail.com</span>
+              </a>
+            </div>
           </div>
 
+          {/* Map Location & Follow us On */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-900">
-              Delivery &amp; Payments
+            <h3 className="font-mono text-xs font-bold tracking-[0.12em] text-zinc-900">
+              Map Location
             </h3>
-            <p className="mt-3 text-sm text-zinc-600">
-              Inside Dhaka: ৳70 (24–48h)
-              <br />
-              Outside Dhaka: ৳130 (2–4 days)
-            </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {["Cash on Delivery", "bKash", "Nagad", "Card"].map((m) => (
-                <span
-                  key={m}
-                  className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700"
-                >
-                  {m}
-                </span>
-              ))}
+            <div className="mt-4 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 shadow-2xs">
+              <iframe
+                title="Babyzee Store Location — Modina Shopping Complex, Bosila, Mohammadpur"
+                src="https://maps.google.com/maps?q=23.7460388,90.3492115&z=16&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-32 w-full border-0"
+              />
+            </div>
+            <a
+              href={STORE_MAP_LINK}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1.5 inline-block text-[11px] font-semibold text-sky-600 hover:underline"
+            >
+              Open exact pin in Google Maps →
+            </a>
+
+            <h4 className="mt-4 font-mono text-xs font-bold tracking-[0.12em] text-zinc-900">
+              Follow us On
+            </h4>
+            <div className="mt-3 flex items-center gap-3">
+              <a
+                href="https://www.facebook.com/babyzeebd"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Babyzee Facebook"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-2xs transition-all hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                  <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.instagram.com/babyzeebd"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Babyzee Instagram"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-2xs transition-all hover:border-rose-500 hover:bg-rose-50 hover:text-rose-600"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                  <rect x="2" y="2" width="20" height="20" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </a>
+              <a
+                href="https://www.youtube.com/@babyzee-d2d"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Babyzee YouTube"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 shadow-2xs transition-all hover:border-red-600 hover:bg-red-50 hover:text-red-600"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                  <path d="M21.58 7.19a2.75 2.75 0 0 0-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 0 0 2.42 7.19 28.6 28.6 0 0 0 2 12a28.6 28.6 0 0 0 .42 4.81 2.75 2.75 0 0 0 1.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 0 0 1.94-1.94A28.6 28.6 0 0 0 22 12a28.6 28.6 0 0 0-.42-4.81ZM10 15.2V8.8l5.6 3.2-5.6 3.2Z" />
+                </svg>
+              </a>
             </div>
           </div>
         </div>
 
-        <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-2 border-t border-zinc-200 px-4 pt-6 text-xs text-zinc-500 sm:flex-row sm:px-6">
+        <div className="mx-auto mt-10 flex max-w-7xl flex-col items-center justify-between gap-3 border-t border-zinc-200 px-4 pt-6 text-xs text-zinc-500 sm:flex-row sm:px-6">
           <p>© 2026 Babyzee BD. All rights reserved.</p>
-          <p>Authentic Baby Care • Dhaka, Bangladesh</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {["Cash on Delivery", "bKash", "Nagad", "Card"].map((m) => (
+              <span
+                key={m}
+                className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-semibold text-zinc-600"
+              >
+                {m}
+              </span>
+            ))}
+          </div>
         </div>
       </footer>
 
@@ -440,27 +550,113 @@ export function StoreShell({
         </Link>
       </div>
 
-      {/* Floating WhatsApp Contact + Back to top */}
-      <div className="fixed bottom-16 right-4 z-40 flex items-center gap-2 lg:bottom-5 print:hidden">
-        {showTopBtn && (
+      {/* Expandable Floating Contact Us Widget + Back to Top */}
+      <div className="fixed bottom-16 right-4 z-40 flex flex-col items-end gap-2.5 lg:bottom-5 print:hidden">
+        <AnimatePresence>
+          {contactOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.9 }}
+              transition={{ duration: 0.18 }}
+              className="flex flex-col items-end gap-2.5"
+            >
+              <a
+                href={`https://wa.me/${WHATSAPP_NUM}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Order on WhatsApp"
+                className="flex items-center gap-2 group"
+              >
+                <span className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 shadow-sm opacity-0 transition-opacity group-hover:opacity-100">
+                  WhatsApp
+                </span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg transition-transform hover:scale-105">
+                  <MessageCircle className="h-5 w-5" />
+                </span>
+              </a>
+
+              <a
+                href="https://www.facebook.com/babyzeebd"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Message on Facebook"
+                className="flex items-center gap-2 group"
+              >
+                <span className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 shadow-sm opacity-0 transition-opacity group-hover:opacity-100">
+                  Facebook
+                </span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0084FF] text-white shadow-lg transition-transform hover:scale-105">
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+                    <path d="M12 2C6.477 2 2 6.145 2 11.259c0 2.912 1.454 5.512 3.728 7.21V22l3.405-1.869c.909.252 1.872.387 2.867.387 5.523 0 10-4.145 10-9.259C22 6.145 17.523 2 12 2Zm.994 12.467-2.546-2.715-4.968 2.715 5.465-5.8 2.608 2.715 4.906-2.715-5.465 5.8Z" />
+                  </svg>
+                </span>
+              </a>
+
+              <a
+                href="tel:+8801719618153"
+                title="Call 01719-618153"
+                className="flex items-center gap-2 group"
+              >
+                <span className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 shadow-sm opacity-0 transition-opacity group-hover:opacity-100">
+                  01719-618153
+                </span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0EA5E9] text-white shadow-lg transition-transform hover:scale-105">
+                  <Phone className="h-5 w-5" />
+                </span>
+              </a>
+
+              <a
+                href={STORE_MAP_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Shop Map Location"
+                className="flex items-center gap-2 group"
+              >
+                <span className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 shadow-sm opacity-0 transition-opacity group-hover:opacity-100">
+                  Store Map
+                </span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-rose-600 text-white shadow-lg transition-transform hover:scale-105">
+                  <MapPin className="h-5 w-5" />
+                </span>
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="flex items-center gap-2">
+          {showTopBtn && (
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Scroll to top"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-md hover:bg-zinc-50"
+            >
+              <ArrowUp className="h-4 w-4" />
+            </button>
+          )}
+
+          {!contactOpen && (
+            <button
+              type="button"
+              onClick={() => setContactOpen(true)}
+              className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-md hover:bg-zinc-50"
+            >
+              Contact us
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            aria-label="Scroll to top"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-md hover:bg-zinc-50"
+            onClick={() => setContactOpen((v) => !v)}
+            aria-label={contactOpen ? "Close contact menu" : "Open contact menu"}
+            className={`flex h-11 w-11 items-center justify-center rounded-full text-white shadow-lg transition-all hover:scale-105 ${
+              contactOpen ? "bg-[#9584DA]" : "bg-[#8B7AE8]"
+            }`}
           >
-            <ArrowUp className="h-4 w-4" />
+            {contactOpen ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
           </button>
-        )}
-        <a
-          href={`https://wa.me/${(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8801700000000").replace(/\D/g, "")}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg transition-transform hover:scale-105 hover:bg-emerald-600"
-        >
-          <MessageCircle className="h-4 w-4" />
-          <span className="hidden sm:inline">Contact us</span>
-        </a>
+        </div>
       </div>
 
       {/* Mobile Navigation Drawer */}
