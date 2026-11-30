@@ -77,7 +77,7 @@ export function StoreShell({
   const childrenByParent = useMemo(() => {
     const map = new Map<string, Category[]>();
     for (const c of categories) {
-      if (c.parentId) {
+      if (c.parentId && (c.productCount ?? 1) > 0) {
         const list = map.get(c.parentId) || [];
         list.push(c);
         map.set(c.parentId, list);

@@ -12,6 +12,7 @@ export interface Category {
   imageUrl?: string;
   sortOrder: number;
   isActive: boolean;
+  productCount?: number;
 }
 
 export interface SiteMedia {
@@ -39,6 +40,7 @@ export interface HeroBanner {
   linkUrl: string;
   sortOrder: number;
   isActive: boolean;
+  productCount?: number;
 }
 
 export interface ProductVariant {

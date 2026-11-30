@@ -63,6 +63,7 @@ export default function AdminProductsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [q, setQ] = useState("");
   const [stockFilter, setStockFilter] = useState<"" | "in" | "low" | "out">("");
+  const [categoryFilter, setCategoryFilter] = useState("");
   const [showOutOfStockOnStore, setShowOutOfStockOnStore] = useState(true);
   const [loading, setLoading] = useState(true);
 
@@ -484,6 +485,44 @@ export default function AdminProductsPage() {
             </Switch.Content>
           </Switch>
         </div>
+
+        {/* Category-Wise Product Count Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-zinc-100 pt-2.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("")}
+            className={`rounded-full px-3 py-1 font-bold transition-colors ${
+              categoryFilter === ""
+                ? "bg-zinc-900 text-white"
+                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+            }`}
+          >
+            All Categories ({products.length})
+          </button>
+          {categories
+            .filter((c) => !c.parentId)
+            .map((cat) => {
+              const count = products.filter((p) => {
+                const cid =
+                  typeof p.categoryId === "object" ? (p.categoryId as Category)._id : p.categoryId;
+                return cid === cat._id;
+              }).length;
+              return (
+                <button
+                  key={cat._id}
+                  type="button"
+                  onClick={() => setCategoryFilter(cat._id)}
+                  className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+                    categoryFilter === cat._id
+                      ? "bg-emerald-600 text-white"
+                      : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                  }`}
+                >
+                  {cat.name} ({count})
+                </button>
+              );
+            })}
+        </div>
       </div>
 
       {/* Product Inventory Table */}
@@ -515,7 +554,16 @@ export default function AdminProductsPage() {
                   </td>
                 </tr>
               ) : (
-                products.map((p) => {
+                products
+                  .filter((p) => {
+                    if (!categoryFilter) return true;
+                    const cid =
+                      typeof p.categoryId === "object"
+                        ? (p.categoryId as Category)._id
+                        : p.categoryId;
+                    return cid === categoryFilter;
+                  })
+                  .map((p) => {
                   const totalStock = p.variants.reduce((acc, v) => acc + v.stock, 0);
                   const prices = p.variants.map((v) => getEffectiveVariantPrice(v));
                   const minEffective = Math.min(...prices.map((x) => x.effective));
@@ -654,7 +702,19 @@ export default function AdminProductsPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block font-bold text-zinc-700">Subcategory</label>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="font-bold text-zinc-700">Subcategory</label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCatParentId(categoryId);
+                          setCatModalOpen(true);
+                        }}
+                        className="text-[11px] font-bold text-emerald-700 hover:underline"
+                      >
+                        + New Subcategory
+                      </button>
+                    </div>
                     <select
                       value={subCategoryId}
                       onChange={(e) => setSubCategoryId(e.target.value)}
@@ -803,34 +863,6 @@ export default function AdminProductsPage() {
                       Variants Pricing, Discount % &amp; Inventory
                     </span>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2 py-1">
-                        <span className="font-bold text-emerald-800">All Variants Discount:</span>
-                        <input
-                          type="number"
-                          min="0"
-                          max="90"
-                          value={productDiscountInput}
-                          onChange={(e) => setProductDiscountInput(e.target.value)}
-                          className="w-14 rounded border border-emerald-300 bg-white px-1.5 py-0.5 text-center font-bold text-zinc-900"
-                        />
-                        <span className="font-bold text-emerald-700">%</span>
-                        <button
-                          type="button"
-                          onClick={() => applyDiscountToAllVariants(Number(productDiscountInput || 0))}
-                          className="rounded bg-emerald-600 px-2 py-0.5 font-bold text-white hover:bg-emerald-700"
-                        >
-                          Apply
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => applyDiscountToAllVariants(0)}
-                          className="rounded border border-zinc-300 bg-white px-2 py-0.5 font-bold text-zinc-600 hover:bg-zinc-50"
-                        >
-                          Clear
-                        </button>
-                      </div>
-
                       <button
                         type="button"
                         onClick={() =>
@@ -846,7 +878,6 @@ export default function AdminProductsPage() {
                       >
                         + Add Variant
                       </button>
-                    </div>
                   </div>
 
                   <div className="max-h-72 overflow-auto rounded-xl border border-zinc-200">
