@@ -595,7 +595,7 @@ export default function PosTerminalPage() {
           type="button"
           onClick={() => setMobilePane("cart")}
           className={`rounded-lg py-2 text-xs font-bold ${
-            mobilePane === "cart" ? "bg-[#7A1C3D] text-white" : "text-zinc-600"
+            mobilePane === "cart" ? "bg-emerald-600 text-white" : "text-zinc-600"
           }`}
         >
           Cart ({items.reduce((a, b) => a + b.qty, 0)})
@@ -604,7 +604,7 @@ export default function PosTerminalPage() {
           type="button"
           onClick={() => setMobilePane("pay")}
           className={`rounded-lg py-2 text-xs font-bold ${
-            mobilePane === "pay" ? "bg-[#7A1C3D] text-white" : "text-zinc-600"
+            mobilePane === "pay" ? "bg-emerald-600 text-white" : "text-zinc-600"
           }`}
         >
           Payment ({formatBdtDecimals(totalPayable)})
@@ -688,7 +688,7 @@ export default function PosTerminalPage() {
                                   <span>
                                     {[v.color, v.size].filter(Boolean).join(" / ") || v.sku}
                                   </span>
-                                  <span className="font-bold text-[#7A1C3D]">
+                                  <span className="font-bold text-emerald-700">
                                     ৳{effective}
                                   </span>
                                   <span className="text-[10px] text-zinc-400">
@@ -1122,7 +1122,7 @@ export default function PosTerminalPage() {
             type="button"
             disabled={submitting || !shift || (items.length === 0 && !collectDue)}
             onClick={handleConfirmPayment}
-            className="flex w-full items-center justify-between rounded-xl bg-slate-700 px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-[#7A1C3D] disabled:cursor-not-allowed disabled:opacity-45"
+            className="flex w-full items-center justify-between rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <span>{submitting ? "Processing..." : "Confirm payment"}</span>
             <span className="tabular-nums">{formatBdtDecimals(totalPayable)}</span>
@@ -1155,7 +1155,7 @@ export default function PosTerminalPage() {
                     step="any"
                     value={openFloatInput}
                     onChange={(e) => setOpenFloatInput(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-base font-bold tabular-nums focus:border-[#7A1C3D] focus:outline-none"
+                    className="w-full rounded-xl border border-zinc-300 px-3.5 py-2.5 text-base font-bold tabular-nums focus:border-emerald-600 focus:outline-none"
                   />
                 </div>
                 <div className="flex gap-2.5">

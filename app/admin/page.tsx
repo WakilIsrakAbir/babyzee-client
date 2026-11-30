@@ -90,7 +90,7 @@ interface AnalyticsData {
   }>;
 }
 
-const CHART_COLORS = ["#7A1C3D", "#0EA5E9", "#10B981", "#F59E0B", "#6366F1", "#EC4899"];
+const CHART_COLORS = ["#059669", "#0EA5E9", "#F59E0B", "#6366F1", "#10B981", "#64748B"];
 
 export default function AdminOverviewPage() {
   const { user } = useStore();
@@ -147,7 +147,7 @@ export default function AdminOverviewPage() {
             href={getExcelExportUrl("products")}
             className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-50"
           >
-            <Download className="h-4 w-4 text-[#7A1C3D]" />
+            <Download className="h-4 w-4 text-emerald-600" />
             <span>Export Catalog Excel</span>
           </a>
         </div>
@@ -189,9 +189,9 @@ export default function AdminOverviewPage() {
         <FadeInUp delay={0.1} className="rounded-2xl border border-zinc-200 bg-white p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase text-zinc-500">Inventory Valuation</span>
-            <Package className="h-4 w-4 text-[#7A1C3D]" />
+            <Package className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#7A1C3D]">
+          <p className="mt-2 text-2xl font-extrabold tabular-nums text-emerald-700">
             {formatBdt(kpis.valuation.totalRetailValuation)}
           </p>
           <p className="mt-1 text-xs text-zinc-500">
@@ -214,7 +214,7 @@ export default function AdminOverviewPage() {
           </div>
           <Link
             href="/admin/sales"
-            className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-sky-600 hover:underline"
+            className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline"
           >
             <span>Manage orders &amp; dues ({formatBdt(kpis.outstandingCustomerDue)})</span>
             <ArrowUpRight className="h-3 w-3" />
@@ -222,13 +222,13 @@ export default function AdminOverviewPage() {
         </FadeInUp>
       </div>
 
-      {/* Graphs Row 1: Revenue vs Profit + Sales by Channel */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Graphs (1 Column Per Row for Full-Width Readability) */}
+      <div className="grid grid-cols-1 gap-6">
         <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             30-Day Revenue vs Gross Profit (৳)
           </h3>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={graphs.dailyTrend}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
@@ -240,8 +240,8 @@ export default function AdminOverviewPage() {
                   type="monotone"
                   dataKey="revenue"
                   name="Revenue (৳)"
-                  stroke="#7A1C3D"
-                  fill="#FCE7F3"
+                  stroke="#059669"
+                  fill="#D1FAE5"
                   strokeWidth={2}
                 />
                 <Area
@@ -261,7 +261,7 @@ export default function AdminOverviewPage() {
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Sales by Channel: POS vs Online vs WhatsApp
           </h3>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={graphs.dailyTrend.slice(-14)}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
@@ -270,21 +270,18 @@ export default function AdminOverviewPage() {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="pos" stackId="a" name="POS" fill="#0EA5E9" />
-                <Bar dataKey="online" stackId="a" name="Online" fill="#7A1C3D" />
-                <Bar dataKey="whatsapp" stackId="a" name="WhatsApp" fill="#10B981" />
+                <Bar dataKey="online" stackId="a" name="Online" fill="#059669" />
+                <Bar dataKey="whatsapp" stackId="a" name="WhatsApp" fill="#F59E0B" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
-      </div>
 
-      {/* Graphs Row 2: Category Valuation + Payment Methods */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-7">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Category-Wise Stock Valuation (Cost vs Retail)
           </h3>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={graphs.categoryValuation}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
@@ -293,17 +290,17 @@ export default function AdminOverviewPage() {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="costValuation" name="Cost Value (৳)" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="retailValuation" name="Retail Value (৳)" fill="#7A1C3D" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="retailValuation" name="Retail Value (৳)" fill="#059669" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-5">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Payment Method Breakdown (30D)
           </h3>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             {graphs.paymentSplit.length === 0 ? (
               <div className="flex h-full items-center justify-center text-xs text-zinc-400">
                 No payment data yet
@@ -315,8 +312,8 @@ export default function AdminOverviewPage() {
                     data={graphs.paymentSplit}
                     dataKey="value"
                     nameKey="name"
-                    innerRadius={55}
-                    outerRadius={95}
+                    innerRadius={60}
+                    outerRadius={105}
                     paddingAngle={3}
                   >
                     {graphs.paymentSplit.map((_, idx) => (
@@ -330,13 +327,10 @@ export default function AdminOverviewPage() {
             )}
           </div>
         </div>
-      </div>
 
-      {/* Graphs Row 3: Hourly Traffic + Top Selling Products */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">Hourly Sales Traffic</h3>
-          <div className="h-64 w-full">
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={graphs.hourlyTraffic}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
@@ -351,7 +345,7 @@ export default function AdminOverviewPage() {
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">Top Selling Products</h3>
-          <div className="h-64 w-full">
+          <div className="h-72 w-full">
             {graphs.topProducts.length === 0 ? (
               <div className="flex h-full items-center justify-center text-xs text-zinc-400">
                 Complete a POS or Online sale to view top performers.
@@ -361,9 +355,9 @@ export default function AdminOverviewPage() {
                 <BarChart data={graphs.topProducts} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
                   <XAxis type="number" fontSize={11} />
-                  <YAxis type="category" dataKey="title" width={140} fontSize={10} />
+                  <YAxis type="category" dataKey="title" width={160} fontSize={11} />
                   <Tooltip />
-                  <Bar dataKey="revenue" name="Revenue (৳)" fill="#10B981" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="revenue" name="Revenue (৳)" fill="#059669" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}

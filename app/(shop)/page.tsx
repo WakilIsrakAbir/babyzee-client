@@ -1,6 +1,6 @@
 import React, { Suspense } from "react";
 import { cacheLife } from "next/cache";
-import { API_BASE, Category, HeroBanner, Product } from "../lib/api";
+import { API_BASE, Category, HeroBanner, Product, SiteConfig } from "../lib/api";
 import { HeroCarousel } from "../components/HeroCarousel";
 import { HomeSections } from "../components/HomeSections";
 
@@ -10,6 +10,8 @@ interface HomePayload {
   deals: Product[];
   featured: Product[];
   latest: Product[];
+  bestSelling?: Product[];
+  siteConfig?: SiteConfig;
   totalCount: number;
 }
 
@@ -28,6 +30,7 @@ async function fetchHomeData(): Promise<HomePayload> {
       deals: [],
       featured: [],
       latest: [],
+      bestSelling: [],
       totalCount: 0,
     };
   }
@@ -43,6 +46,8 @@ async function HomeContent() {
         deals={data.deals}
         featured={data.featured}
         latest={data.latest}
+        bestSelling={data.bestSelling || []}
+        media={data.siteConfig?.media}
       />
     </div>
   );

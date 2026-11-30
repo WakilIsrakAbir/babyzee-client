@@ -15,7 +15,13 @@ function formatCardTaka(amount: number) {
   })}৳`;
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({
+  product,
+  showSoldCount = false,
+}: {
+  product: Product;
+  showSoldCount?: boolean;
+}) {
   const { addToCart, toggleWishlist, isWishlisted, orderViaWhatsapp } = useStore();
   const variant = product.variants[0];
   const { effective, regular, isOnSale } = getEffectiveVariantPrice(variant);
@@ -97,13 +103,20 @@ export function ProductCard({ product }: { product: Product }) {
           {product.title}
         </Link>
 
-        <div className="mt-2 flex flex-wrap items-baseline gap-2">
-          <span className="text-[15px] font-extrabold tabular-nums text-zinc-950">
-            {formatCardTaka(effective)}
-          </span>
-          {isOnSale && (
-            <span className="text-xs tabular-nums text-rose-400 line-through">
-              {formatCardTaka(regular)}
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-2">
+            <span className="text-[15px] font-extrabold tabular-nums text-zinc-950">
+              {formatCardTaka(effective)}
+            </span>
+            {isOnSale && (
+              <span className="text-xs tabular-nums text-rose-400 line-through">
+                {formatCardTaka(regular)}
+              </span>
+            )}
+          </div>
+          {showSoldCount && (product.soldCount || 0) > 0 && (
+            <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              {product.soldCount} sold
             </span>
           )}
         </div>

@@ -3,11 +3,12 @@
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Store } from "lucide-react";
-import { Category, Product } from "../lib/api";
+import { Category, Product, SiteMedia } from "../lib/api";
+import { optimizeWebpUrl } from "../lib/format";
 import { ProductCard } from "./ProductCard";
 import { FadeInUp } from "./MotionBits";
 
-const CATEGORY_TILES = [
+const DEFAULT_CATEGORY_TILES = [
   { name: "Newborn Essentials", slug: "newborn-essentials", img: "/demo/bedding-set.svg", bg: "bg-sky-50" },
   { name: "Boys", slug: "shop-boys", img: "/demo/baby-dress.svg", bg: "bg-blue-50" },
   { name: "Girls", slug: "shop-girls", img: "/demo/cap-towel.svg", bg: "bg-rose-50" },
@@ -24,7 +25,15 @@ const FEATURED_TABS = [
   { id: "accessories", label: "Accessories" },
 ];
 
-function ProductCarouselRow({ products }: { products: Product[] }) {
+function ProductCarouselRow({
+  products,
+  showSoldCount = false,
+  emptyText = "No products in this section yet. Add products from Admin Dashboard.",
+}: {
+  products: Product[];
+  showSoldCount?: boolean;
+  emptyText?: string;
+}) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
   function scrollByDir(dir: -1 | 1) {
@@ -35,7 +44,7 @@ function ProductCarouselRow({ products }: { products: Product[] }) {
   if (products.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50/40 p-8 text-center text-sm text-zinc-500">
-        No products in this section yet. Seed or add products from Admin Dashboard.
+        {emptyText}
       </div>
     );
   }
@@ -57,7 +66,7 @@ function ProductCarouselRow({ products }: { products: Product[] }) {
       >
         {products.map((product) => (
           <div key={product._id} className="h-full">
-            <ProductCard product={product} />
+            <ProductCard product={product} showSoldCount={showSoldCount} />
           </div>
         ))}
       </div>
@@ -79,11 +88,15 @@ export function HomeSections({
   deals,
   featured,
   latest,
+  bestSelling = [],
+  media,
 }: {
   categories: Category[];
   deals: Product[];
   featured: Product[];
   latest: Product[];
+  bestSelling?: Product[];
+  media?: SiteMedia;
 }) {
   const [activeTab, setActiveTab] = useState("all");
   const [storyExpanded, setStoryExpanded] = useState(false);
@@ -102,16 +115,38 @@ export function HomeSections({
     return match.length > 0 ? match : featured;
   }, [activeTab, featured]);
 
-  const activeCategoryNames = new Map(categories.map((c) => [c.slug, c.name]));
+  const catBySlug = useMemo(() => new Map(categories.map((c) => [c.slug, c])), [categories]);
+
+  const categoryTiles = useMemo(() => {
+    const core = DEFAULT_CATEGORY_TILES.map((tile) => {
+      const match = catBySlug.get(tile.slug);
+      return {
+        name: match?.name || tile.name,
+        slug: tile.slug,
+        img: match?.imageUrl ? optimizeWebpUrl(match.imageUrl, 480) : tile.img,
+        bg: tile.bg,
+      };
+    });
+    const knownSlugs = new Set(core.map((t) => t.slug));
+    const extras = categories
+      .filter((c) => !c.parentId && !knownSlugs.has(c.slug) && c.imageUrl)
+      .map((c) => ({
+        name: c.name,
+        slug: c.slug,
+        img: optimizeWebpUrl(c.imageUrl, 480),
+        bg: "bg-zinc-50",
+      }));
+    return [...core, ...extras].slice(0, 12);
+  }, [catBySlug, categories]);
 
   return (
     <div className="space-y-12 pb-8">
-      {/* 1. Categories 6-Tile Strip (Screenshot 3) */}
+      {/* 1. Categories Visual Strip (Admin-editable Category Images) */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <h2 className="mb-6 text-center text-2xl font-extrabold text-zinc-900">Categories</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {CATEGORY_TILES.map((tile) => (
+            {categoryTiles.map((tile) => (
               <Link
                 key={tile.slug}
                 href={`/category/${tile.slug}`}
@@ -127,7 +162,7 @@ export function HomeSections({
                   />
                 </div>
                 <span className="mt-2.5 text-sm font-semibold text-zinc-800 group-hover:text-[#7A1C3D]">
-                  {activeCategoryNames.get(tile.slug) || tile.name}
+                  {tile.name}
                 </span>
               </Link>
             ))}
@@ -135,7 +170,7 @@ export function HomeSections({
         </FadeInUp>
       </section>
 
-      {/* 2. Framed Editorial Intro Box (Screenshot 1) */}
+      {/* 2. Framed Editorial Intro Box */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="rounded-lg border border-zinc-200 bg-white px-6 py-10 text-center shadow-2xs sm:px-12">
@@ -160,7 +195,7 @@ export function HomeSections({
         </FadeInUp>
       </section>
 
-      {/* 3. Two-Card Ribbon Promo Row (Screenshot 2) */}
+      {/* 3. Two-Card Ribbon Promo Row */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -170,7 +205,7 @@ export function HomeSections({
               </span>
               <div className="flex h-56 items-center justify-center bg-gradient-to-br from-sky-50 to-rose-50 p-4 sm:h-64">
                 <img
-                  src="/demo/baby-blanket.svg"
+                  src={optimizeWebpUrl(media?.winterDealsUrl || "/demo/baby-blanket.svg", 800)}
                   alt="-20% Winter Deals"
                   className="h-full w-auto object-contain"
                 />
@@ -196,7 +231,7 @@ export function HomeSections({
               </span>
               <div className="flex h-56 items-center justify-center bg-gradient-to-br from-zinc-100 to-slate-50 p-4 sm:h-64">
                 <img
-                  src="/demo/baby-dress.svg"
+                  src={optimizeWebpUrl(media?.babyBoySetUrl || "/demo/baby-dress.svg", 800)}
                   alt="Complete Set For Baby Boy"
                   className="h-full w-auto object-contain"
                 />
@@ -225,7 +260,7 @@ export function HomeSections({
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-4 relative flex flex-col justify-between overflow-hidden rounded-lg border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-rose-50 p-7 text-center shadow-2xs">
               <img
-                src="/demo/bedding-set.svg"
+                src={optimizeWebpUrl(media?.newbornComboUrl || "/demo/bedding-set.svg", 700)}
                 alt="Newborn Combo Set"
                 className="mx-auto h-44 w-full object-contain"
               />
@@ -285,7 +320,34 @@ export function HomeSections({
         </FadeInUp>
       </section>
 
-      {/* 5. Featured Products with Category Tabs (Screenshot 5) */}
+      {/* 5. Best Selling Products (Ranked Dynamically by Sales History) */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <FadeInUp>
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-extrabold text-zinc-900 sm:text-2xl">
+                Best Selling Products
+              </h2>
+              <p className="text-xs text-zinc-500">
+                Top picks ranked automatically from verified POS &amp; Online customer sales
+              </p>
+            </div>
+            <Link
+              href="/shop?sort=best_selling"
+              className="text-xs font-bold text-zinc-700 hover:text-[#7A1C3D] hover:underline"
+            >
+              View all
+            </Link>
+          </div>
+          <ProductCarouselRow
+            products={bestSelling}
+            showSoldCount
+            emptyText="Best-selling products appear here automatically as customers complete POS and Online orders."
+          />
+        </FadeInUp>
+      </section>
+
+      {/* 6. Featured Products with Category Tabs */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -335,13 +397,13 @@ export function HomeSections({
         </FadeInUp>
       </section>
 
-      {/* 7. Retail Stores Split Banner (Screenshot 4) */}
+      {/* 7. Retail Stores Split Banner */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-zinc-200 bg-[#F7F7F7] md:grid-cols-2">
             <div className="flex min-h-[240px] items-center justify-center bg-gradient-to-br from-rose-50 via-white to-sky-50 p-6">
               <img
-                src="/demo/baby-dress.svg"
+                src={optimizeWebpUrl(media?.retailStoreUrl || "/demo/baby-dress.svg", 800)}
                 alt="Babyzee Dhaka Outlet"
                 className="h-56 w-auto object-contain"
               />
@@ -365,7 +427,7 @@ export function HomeSections({
         </FadeInUp>
       </section>
 
-      {/* 8. 3-Card Editorial Showcase Grid (Screenshot 7) */}
+      {/* 8. 3-Card Editorial Showcase Grid */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -374,21 +436,21 @@ export function HomeSections({
                 title: "New Arrivals",
                 desc: "Get our newest authentic baby products here.",
                 href: "/shop?sort=newest",
-                img: "/demo/baby-diaper.svg",
+                img: optimizeWebpUrl(media?.newArrivalsUrl || "/demo/baby-diaper.svg", 600),
                 bg: "bg-rose-50/70",
               },
               {
                 title: "Let’s Play",
                 desc: "Shop our incredible range of safe toys for toddlers, babies & kids!",
                 href: "/category/toys-gifts",
-                img: "/demo/toy-car.svg",
+                img: optimizeWebpUrl(media?.letsPlayUrl || "/demo/toy-car.svg", 600),
                 bg: "bg-amber-50/70",
               },
               {
                 title: "Seasonal Look Book",
                 desc: "Explore our soft breathable cotton & winter newborn collection.",
                 href: "/category/boys-girls",
-                img: "/demo/cap-towel.svg",
+                img: optimizeWebpUrl(media?.seasonalLookbookUrl || "/demo/cap-towel.svg", 600),
                 bg: "bg-sky-50/70",
               },
             ].map((card) => (

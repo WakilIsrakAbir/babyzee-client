@@ -41,7 +41,7 @@ interface ValuationPayload {
   }>;
 }
 
-const COLORS = ["#7A1C3D", "#0EA5E9", "#10B981", "#F59E0B", "#6366F1", "#EC4899"];
+const COLORS = ["#059669", "#0EA5E9", "#F59E0B", "#6366F1", "#10B981", "#64748B"];
 
 export default function AdminValuationPage() {
   const { user } = useStore();
@@ -110,9 +110,9 @@ export default function AdminValuationPage() {
         <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <div className="flex items-center justify-between text-xs font-bold uppercase text-zinc-500">
             <span>Total Retail Valuation</span>
-            <PackageCheck className="h-4 w-4 text-[#7A1C3D]" />
+            <PackageCheck className="h-4 w-4 text-emerald-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#7A1C3D]">
+          <p className="mt-2 text-2xl font-extrabold tabular-nums text-emerald-700">
             {formatBdt(summary.totalRetailValuation)}
           </p>
           <p className="mt-1 text-xs text-zinc-500">{summary.totalUnits} total units in stock</p>
@@ -140,13 +140,13 @@ export default function AdminValuationPage() {
         </div>
       </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-7">
+      {/* Charts (1 Graph Per Row) */}
+      <div className="grid grid-cols-1 gap-6">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Cost vs Retail Valuation by Category
           </h3>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={byCategory}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
@@ -155,26 +155,26 @@ export default function AdminValuationPage() {
                 <Tooltip />
                 <Legend />
                 <Bar dataKey="costValuation" name="Cost (৳)" fill="#64748B" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="retailValuation" name="Retail (৳)" fill="#7A1C3D" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="potentialProfit" name="Profit (৳)" fill="#10B981" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="retailValuation" name="Retail (৳)" fill="#059669" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="potentialProfit" name="Profit (৳)" fill="#0EA5E9" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 lg:col-span-5">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Category Share of Retail Stock Value
           </h3>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={byCategory}
                   dataKey="retailValuation"
                   nameKey="categoryName"
-                  innerRadius={55}
-                  outerRadius={95}
+                  innerRadius={60}
+                  outerRadius={105}
                   paddingAngle={3}
                 >
                   {byCategory.map((_, i) => (
@@ -218,7 +218,7 @@ export default function AdminValuationPage() {
                     <td className="px-4 py-3 text-right tabular-nums">
                       {formatBdt(row.costValuation)}
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums font-bold text-[#7A1C3D]">
+                    <td className="px-4 py-3 text-right tabular-nums font-bold text-emerald-700">
                       {formatBdt(row.retailValuation)}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums font-bold text-emerald-700">

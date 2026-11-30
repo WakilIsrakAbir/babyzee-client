@@ -23,7 +23,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Overview & Graphs", icon: BarChart3 },
   { href: "/admin/pos", label: "POS Terminal", icon: ScanBarcode, badge: "LIVE" },
   { href: "/admin/products", label: "Products & Barcodes", icon: Package },
-  { href: "/admin/hero", label: "Hero Banners", icon: ImageIcon },
+  { href: "/admin/hero", label: "Banners, Media & Categories", icon: ImageIcon },
   { href: "/admin/valuation", label: "Stock Valuation", icon: PieChart },
   { href: "/admin/sales", label: "Sales & WhatsApp", icon: Receipt },
   { href: "/admin/accounting", label: "Accounting & Dues", icon: Calculator },
@@ -44,7 +44,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link href="/admin" className="flex items-center gap-2">
             <img src="/logo-babyzee.svg" alt="Babyzee Admin" className="h-8 w-auto" />
           </Link>
-          <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-extrabold text-[#7A1C3D]">
+          <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
             ADMIN
           </span>
         </div>
@@ -60,7 +60,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setDrawerOpen(false)}
                 className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold transition-colors ${
                   active
-                    ? "bg-[#7A1C3D] text-white shadow-xs"
+                    ? "bg-emerald-600 text-white shadow-xs"
                     : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                 }`}
               >
@@ -121,7 +121,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <div className="mt-6 flex justify-center gap-3">
                 <Link
                   href={`/account?redirect=${encodeURIComponent(pathname || "/admin")}`}
-                  className="rounded-xl bg-[#7A1C3D] px-5 py-2.5 text-xs font-bold text-white"
+                  className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
                 >
                   Sign In as Admin
                 </Link>

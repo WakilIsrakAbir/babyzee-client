@@ -1,24 +1,31 @@
 import React, { Suspense } from "react";
 import { cacheLife } from "next/cache";
-import { API_BASE, Category } from "../lib/api";
+import { API_BASE, Category, SiteConfig } from "../lib/api";
 import { StoreShell } from "../components/StoreShell";
 
-async function loadCategories(): Promise<Category[]> {
+async function loadShellData(): Promise<{ categories: Category[]; siteConfig?: SiteConfig }> {
   "use cache";
-  cacheLife("minutes");
+  cacheLife("seconds");
   try {
-    const res = await fetch(`${API_BASE}/api/catalog/categories`);
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data || [];
+    const [catRes, cfgRes] = await Promise.all([
+      fetch(`${API_BASE}/api/catalog/categories`),
+      fetch(`${API_BASE}/api/catalog/site-config`),
+    ]);
+    const categories = catRes.ok ? (await catRes.json()).data || [] : [];
+    const siteConfig = cfgRes.ok ? (await cfgRes.json()).data : undefined;
+    return { categories, siteConfig };
   } catch {
-    return [];
+    return { categories: [], siteConfig: undefined };
   }
 }
 
 async function ShellWithCategories({ children }: { children: React.ReactNode }) {
-  const categories = await loadCategories();
-  return <StoreShell categories={categories}>{children}</StoreShell>;
+  const { categories, siteConfig } = await loadShellData();
+  return (
+    <StoreShell categories={categories} siteConfig={siteConfig}>
+      {children}
+    </StoreShell>
+  );
 }
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {

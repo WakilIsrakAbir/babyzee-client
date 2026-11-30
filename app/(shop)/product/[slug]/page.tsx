@@ -207,9 +207,6 @@ export default function ProductDetailPage() {
 
           <div>
             <h1 className="text-2xl font-extrabold text-zinc-900 sm:text-3xl">{product.title}</h1>
-            {product.titleBn && (
-              <p className="mt-1 text-base font-medium text-zinc-600">{product.titleBn}</p>
-            )}
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
               <span>
                 SKU: <strong className="font-mono text-zinc-800">{variant?.sku}</strong>

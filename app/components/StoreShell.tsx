@@ -23,18 +23,23 @@ import {
   User,
   X,
 } from "lucide-react";
-import { apiFetch, Category, Product } from "../lib/api";
+import { apiFetch, Category, Product, SiteConfig } from "../lib/api";
 import { formatBdt, getEffectiveVariantPrice, optimizeWebpUrl } from "../lib/format";
 import { useStore } from "../lib/store";
 import { SlideDrawer } from "./MotionBits";
 
 export function StoreShell({
   categories = [],
+  siteConfig,
   children,
 }: {
   categories?: Category[];
+  siteConfig?: SiteConfig;
   children: React.ReactNode;
 }) {
+  const logoSrc = siteConfig?.media?.headerLogoUrl
+    ? optimizeWebpUrl(siteConfig.media.headerLogoUrl, 320)
+    : "/logo-babyzee.svg";
   const router = useRouter();
   const {
     user,
@@ -108,9 +113,6 @@ export function StoreShell({
     router.push(query.trim() ? `/shop?q=${encodeURIComponent(query.trim())}` : "/shop");
   }
 
-  const activeMegaChildren = hoveredCatId ? childrenByParent.get(hoveredCatId) || [] : [];
-  const activeMegaParent = topCategories.find((c) => c._id === hoveredCatId);
-
   return (
     <div className="flex min-h-screen flex-col bg-white text-zinc-900">
       {/* Top Announcement Strip */}
@@ -136,7 +138,7 @@ export function StoreShell({
               <Menu className="h-5 w-5" />
             </button>
             <Link href="/" className="flex items-center gap-2 shrink-0">
-              <img src="/logo-babyzee.svg" alt="Babyzee BD" className="h-10 w-auto" />
+              <img src={logoSrc} alt="Babyzee BD" className="h-10 w-auto object-contain" />
             </Link>
           </div>
 
@@ -255,7 +257,7 @@ export function StoreShell({
           </form>
         </div>
 
-        {/* Desktop Category Nav + Mega Menu */}
+        {/* Desktop Category Nav + Compact Anchored Submenu */}
         <nav className="relative hidden border-t border-zinc-100 bg-white lg:block">
           <div className="mx-auto flex max-w-7xl items-center justify-center gap-7 px-6 py-2.5 text-sm font-semibold text-zinc-800">
             <Link
@@ -273,70 +275,90 @@ export function StoreShell({
               All Products
             </Link>
             {topCategories.map((cat) => {
-              const hasSub = (childrenByParent.get(cat._id) || []).length > 0;
+              const subs = childrenByParent.get(cat._id) || [];
+              const hasSub = subs.length > 0;
+              const isOpen = hoveredCatId === cat._id && hasSub;
               return (
                 <div
                   key={cat._id}
                   onMouseEnter={() => setHoveredCatId(hasSub ? cat._id : null)}
-                  className="py-0.5"
+                  onMouseLeave={() => setHoveredCatId(null)}
+                  className="relative py-0.5"
                 >
                   <Link
                     href={`/category/${cat.slug}`}
                     className={`inline-flex items-center gap-1 transition-colors hover:text-[#7A1C3D] ${
-                      hoveredCatId === cat._id ? "text-[#7A1C3D]" : ""
+                      isOpen ? "text-[#7A1C3D]" : ""
                     }`}
                   >
                     <span>{cat.name}</span>
-                    {hasSub && <ChevronDown className="h-3.5 w-3.5 opacity-60" />}
+                    {hasSub && (
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 opacity-60 transition-transform duration-150 ${
+                          isOpen ? "rotate-180 opacity-100" : ""
+                        }`}
+                      />
+                    )}
                   </Link>
+
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                        transition={{ duration: 0.14 }}
+                        className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2.5 ${
+                          subs.length > 5 ? "w-[400px]" : "w-[250px]"
+                        }`}
+                      >
+                        <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white p-3 shadow-xl">
+                          <div className="mb-2 flex items-center justify-between gap-2 border-b border-zinc-100 pb-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              {cat.imageUrl && (
+                                <img
+                                  src={optimizeWebpUrl(cat.imageUrl, 120)}
+                                  alt={cat.name}
+                                  className="h-7 w-7 shrink-0 rounded-md bg-zinc-50 object-contain"
+                                />
+                              )}
+                              <span className="truncate text-xs font-extrabold text-zinc-900">
+                                {cat.name}
+                              </span>
+                            </div>
+                            <Link
+                              href={`/category/${cat.slug}`}
+                              onClick={() => setHoveredCatId(null)}
+                              className="shrink-0 text-[11px] font-bold text-[#7A1C3D] hover:underline"
+                            >
+                              View all
+                            </Link>
+                          </div>
+
+                          <div
+                            className={`grid gap-1 ${
+                              subs.length > 5 ? "grid-cols-2 gap-x-2" : "grid-cols-1"
+                            }`}
+                          >
+                            {subs.map((sub) => (
+                              <Link
+                                key={sub._id}
+                                href={`/category/${sub.slug}`}
+                                onClick={() => setHoveredCatId(null)}
+                                className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-zinc-600 transition-colors hover:bg-rose-50/70 hover:text-[#7A1C3D]"
+                              >
+                                <span className="truncate">{sub.name}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
           </div>
-
-          <AnimatePresence>
-            {hoveredCatId && activeMegaChildren.length > 0 && activeMegaParent && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
-                className="absolute left-0 right-0 top-full z-50 border-t border-zinc-100 bg-white shadow-xl"
-              >
-                <div className="mx-auto grid max-w-7xl grid-cols-4 gap-6 px-8 py-7">
-                  <div className="col-span-3 grid grid-cols-3 gap-x-6 gap-y-2.5">
-                    <div className="col-span-3 mb-1 border-b border-zinc-100 pb-2 text-xs font-bold uppercase tracking-wider text-[#7A1C3D]">
-                      {activeMegaParent.name}
-                    </div>
-                    {activeMegaChildren.map((sub) => (
-                      <Link
-                        key={sub._id}
-                        href={`/category/${sub.slug}`}
-                        onClick={() => setHoveredCatId(null)}
-                        className="rounded-md py-1 text-sm text-zinc-600 transition-colors hover:text-[#7A1C3D]"
-                      >
-                        {sub.name}
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="flex flex-col justify-between rounded-xl bg-[#FFF7F9] p-4 border border-rose-100">
-                    <img
-                      src="/demo/bedding-set.svg"
-                      alt={activeMegaParent.name}
-                      className="mx-auto h-36 w-full object-contain"
-                    />
-                    <Link
-                      href={`/category/${activeMegaParent.slug}`}
-                      onClick={() => setHoveredCatId(null)}
-                      className="mt-3 text-center text-sm font-bold text-[#7A1C3D] underline underline-offset-4"
-                    >
-                      Shop {activeMegaParent.name} →
-                    </Link>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </nav>
       </header>
 
@@ -662,7 +684,7 @@ export function StoreShell({
       {/* Mobile Navigation Drawer */}
       <SlideDrawer open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} side="left" widthClass="max-w-xs">
         <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3.5">
-          <img src="/logo-babyzee.svg" alt="Babyzee" className="h-8 w-auto" />
+          <img src={logoSrc} alt="Babyzee" className="h-8 w-auto object-contain" />
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}

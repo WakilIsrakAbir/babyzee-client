@@ -85,7 +85,7 @@ export default function AdminSalesPage() {
               onClick={() => setChannel(t.id)}
               className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
                 channel === t.id
-                  ? "bg-[#7A1C3D] text-white"
+                  ? "bg-emerald-600 text-white"
                   : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
               }`}
             >
@@ -101,7 +101,7 @@ export default function AdminSalesPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Invoice # or customer phone..."
-              className="rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-xs focus:border-[#7A1C3D] focus:bg-white focus:outline-none"
+              className="rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -160,7 +160,7 @@ export default function AdminSalesPage() {
                             ? "bg-sky-100 text-sky-800"
                             : s.channel === "whatsapp"
                             ? "bg-emerald-100 text-emerald-800"
-                            : "bg-rose-100 text-[#7A1C3D]"
+                            : "bg-teal-100 text-teal-800"
                         }`}
                       >
                         {s.channel}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal, Switch } from "@heroui/react";
 import {
   Barcode,
@@ -9,8 +9,8 @@ import {
   Percent,
   Plus,
   Printer,
+  RefreshCw,
   Search,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import {
@@ -20,13 +20,18 @@ import {
   Product,
   ProductImage,
   ProductVariant,
+  SiteConfig,
   uploadProductImages,
 } from "../../lib/api";
-import { formatBdt, optimizeWebpUrl } from "../../lib/format";
+import { formatBdt, getEffectiveVariantPrice, optimizeWebpUrl } from "../../lib/format";
 import { useStore } from "../../lib/store";
 import { BarcodeStickerPrintSheet, BarcodeSvg, StickerItem } from "../../components/BarcodePrint";
 
-const EMPTY_VARIANT: ProductVariant = {
+interface VariantRow extends ProductVariant {
+  discountPercent: number;
+}
+
+const EMPTY_VARIANT: VariantRow = {
   sku: "",
   barcode: "",
   color: "",
@@ -35,21 +40,36 @@ const EMPTY_VARIANT: ProductVariant = {
   costPrice: 0,
   regularPrice: 0,
   salePrice: undefined,
+  discountPercent: 0,
   stock: 10,
 };
+
+function computeDiscountPct(regular: number, sale?: number): number {
+  if (!regular || regular <= 0 || sale === undefined || sale === null) return 0;
+  if (sale >= regular || sale < 0) return 0;
+  return Math.round(((regular - sale) / regular) * 100);
+}
+
+function toVariantRow(v: ProductVariant): VariantRow {
+  return {
+    ...v,
+    discountPercent: computeDiscountPct(v.regularPrice, v.salePrice),
+  };
+}
 
 export default function AdminProductsPage() {
   const { user, notify } = useStore();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [q, setQ] = useState("");
+  const [stockFilter, setStockFilter] = useState<"" | "in" | "low" | "out">("");
+  const [showOutOfStockOnStore, setShowOutOfStockOnStore] = useState(true);
   const [loading, setLoading] = useState(true);
 
   // Add/Edit Product Modal State
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
-  const [titleBn, setTitleBn] = useState("");
   const [brand, setBrand] = useState("Babyzee");
   const [categoryId, setCategoryId] = useState("");
   const [subCategoryId, setSubCategoryId] = useState("");
@@ -57,7 +77,8 @@ export default function AdminProductsPage() {
   const [isDeal, setIsDeal] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
   const [images, setImages] = useState<ProductImage[]>([]);
-  const [variants, setVariants] = useState<ProductVariant[]>([{ ...EMPTY_VARIANT }]);
+  const [variants, setVariants] = useState<VariantRow[]>([{ ...EMPTY_VARIANT }]);
+  const [productDiscountInput, setProductDiscountInput] = useState("0");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -73,26 +94,35 @@ export default function AdminProductsPage() {
   // Quick Category Modal State
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [catName, setCatName] = useState("");
-  const [catNameBn, setCatNameBn] = useState("");
   const [catParentId, setCatParentId] = useState("");
+  const [catImageUrl, setCatImageUrl] = useState("");
+  const [catImagePublicId, setCatImagePublicId] = useState("");
+  const [catUploading, setCatUploading] = useState(false);
   const [imageUrlInput, setImageUrlInput] = useState("");
 
   const loadData = useCallback(async () => {
     if (user?.role !== "admin") return;
     setLoading(true);
     try {
-      const [prodRes, catRes] = await Promise.all([
-        apiFetch<Product[]>(`/api/admin/products${q ? `?q=${encodeURIComponent(q)}` : ""}`),
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (stockFilter) params.set("stock", stockFilter);
+      const queryStr = params.toString() ? `?${params.toString()}` : "";
+
+      const [prodRes, catRes, cfgRes] = await Promise.all([
+        apiFetch<Product[]>(`/api/admin/products${queryStr}`),
         apiFetch<Category[]>("/api/admin/categories"),
+        apiFetch<SiteConfig>("/api/admin/settings"),
       ]);
       setProducts(prodRes.data);
       setCategories(catRes.data);
+      setShowOutOfStockOnStore(cfgRes.data?.showOutOfStockProducts ?? true);
     } catch (err) {
       notify(err instanceof Error ? err.message : "Failed to load products", "error");
     } finally {
       setLoading(false);
     }
-  }, [q, user, notify]);
+  }, [q, stockFilter, user, notify]);
 
   useEffect(() => {
     queueMicrotask(() => {
@@ -100,13 +130,34 @@ export default function AdminProductsPage() {
     });
   }, [loadData]);
 
-  const topCategories = categories.filter((c) => !c.parentId);
-  const subCategories = categories.filter((c) => c.parentId === categoryId);
+  const topCategories = useMemo(() => categories.filter((c) => !c.parentId), [categories]);
+  const subCategories = useMemo(
+    () => categories.filter((c) => c.parentId === categoryId),
+    [categories, categoryId]
+  );
+
+  async function toggleOutOfStockVisibility(nextVal: boolean) {
+    setShowOutOfStockOnStore(nextVal);
+    try {
+      await apiFetch("/api/admin/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ showOutOfStockProducts: nextVal }),
+      });
+      notify(
+        nextVal
+          ? "Out-of-stock products are now shown on storefront (with Out of Stock label)"
+          : "Out-of-stock products are now hidden from customer storefront",
+        "success"
+      );
+    } catch (err) {
+      setShowOutOfStockOnStore(!nextVal);
+      notify(err instanceof Error ? err.message : "Failed to update visibility setting", "error");
+    }
+  }
 
   function openNewProduct() {
     setEditingId(null);
     setTitle("");
-    setTitleBn("");
     setBrand("Babyzee");
     setCategoryId(topCategories[0]?._id || "");
     setSubCategoryId("");
@@ -114,6 +165,7 @@ export default function AdminProductsPage() {
     setIsDeal(false);
     setIsFeatured(false);
     setImages([]);
+    setProductDiscountInput("0");
     setVariants([{ ...EMPTY_VARIANT, sku: `BZ-${Date.now().toString().slice(-5)}` }]);
     setEditorOpen(true);
   }
@@ -121,7 +173,6 @@ export default function AdminProductsPage() {
   function openEditProduct(p: Product) {
     setEditingId(p._id);
     setTitle(p.title);
-    setTitleBn(p.titleBn || "");
     setBrand(p.brand || "Babyzee");
     setCategoryId(typeof p.categoryId === "object" ? p.categoryId._id : p.categoryId);
     setSubCategoryId(
@@ -135,8 +186,67 @@ export default function AdminProductsPage() {
     setIsDeal(p.isDeal);
     setIsFeatured(p.isFeatured);
     setImages(p.images || []);
-    setVariants(p.variants.length ? p.variants : [{ ...EMPTY_VARIANT }]);
+    const rows = p.variants.length ? p.variants.map(toVariantRow) : [{ ...EMPTY_VARIANT }];
+    setVariants(rows);
+    setProductDiscountInput(String(rows[0]?.discountPercent || 0));
     setEditorOpen(true);
+  }
+
+  function updateVariantDiscount(idx: number, rawPct: string) {
+    const pct = Math.min(90, Math.max(0, Number(rawPct || 0)));
+    setVariants((prev) => {
+      const next = prev.map((row, i) => {
+        if (i !== idx) return row;
+        const reg = Number(row.regularPrice || 0);
+        const salePrice =
+          pct > 0 && reg > 0 ? Math.max(1, Math.round(reg * (1 - pct / 100))) : undefined;
+        return { ...row, discountPercent: pct, salePrice };
+      });
+      if (next.some((r) => r.discountPercent > 0)) setIsDeal(true);
+      return next;
+    });
+  }
+
+  function updateVariantRegularPrice(idx: number, rawRegular: string) {
+    const regularPrice = Math.max(0, Number(rawRegular || 0));
+    setVariants((prev) =>
+      prev.map((row, i) => {
+        if (i !== idx) return row;
+        const salePrice =
+          row.discountPercent > 0 && regularPrice > 0
+            ? Math.max(1, Math.round(regularPrice * (1 - row.discountPercent / 100)))
+            : row.salePrice;
+        return { ...row, regularPrice, salePrice };
+      })
+    );
+  }
+
+  function updateVariantSalePrice(idx: number, rawSale: string) {
+    const hasVal = rawSale.trim() !== "";
+    const saleVal = hasVal ? Math.max(0, Number(rawSale)) : undefined;
+    setVariants((prev) => {
+      const next = prev.map((row, i) => {
+        if (i !== idx) return row;
+        const pct = computeDiscountPct(row.regularPrice, saleVal);
+        return { ...row, salePrice: saleVal, discountPercent: pct };
+      });
+      if (next.some((r) => r.discountPercent > 0)) setIsDeal(true);
+      return next;
+    });
+  }
+
+  function applyDiscountToAllVariants(pctVal: number) {
+    const pct = Math.min(90, Math.max(0, pctVal));
+    setProductDiscountInput(String(pct));
+    setVariants((prev) =>
+      prev.map((row) => {
+        const reg = Number(row.regularPrice || 0);
+        const salePrice =
+          pct > 0 && reg > 0 ? Math.max(1, Math.round(reg * (1 - pct / 100))) : undefined;
+        return { ...row, discountPercent: pct, salePrice };
+      })
+    );
+    setIsDeal(pct > 0);
   }
 
   async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -151,6 +261,25 @@ export default function AdminProductsPage() {
       notify(err instanceof Error ? err.message : "Upload failed", "error");
     } finally {
       setUploading(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleCategoryImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setCatUploading(true);
+    try {
+      const uploaded = await uploadProductImages([files[0]]);
+      if (uploaded[0]) {
+        setCatImageUrl(uploaded[0].url);
+        setCatImagePublicId(uploaded[0].publicId);
+        notify("Category image uploaded to Cloudinary WebP", "success");
+      }
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Upload failed", "error");
+    } finally {
+      setCatUploading(false);
       e.target.value = "";
     }
   }
@@ -174,7 +303,6 @@ export default function AdminProductsPage() {
     try {
       const payload = {
         title,
-        titleBn,
         brand,
         categoryId,
         subCategoryId: subCategoryId || null,
@@ -183,7 +311,11 @@ export default function AdminProductsPage() {
         isFeatured,
         images,
         variants: variants.map((v) => ({
-          ...v,
+          sku: v.sku,
+          barcode: v.barcode,
+          color: v.color,
+          colorHex: v.colorHex,
+          size: v.size,
           costPrice: Number(v.costPrice),
           regularPrice: Number(v.regularPrice),
           salePrice:
@@ -263,52 +395,94 @@ export default function AdminProductsPage() {
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4 print:hidden">
-        <div className="relative flex-1 min-w-[220px] max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search products, SKU, or barcode..."
-            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-xs focus:border-[#7A1C3D] focus:bg-white focus:outline-none"
-          />
+      <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search products, SKU, or barcode..."
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCatModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
+            >
+              <Plus className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Category</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDiscountOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
+            >
+              <Percent className="h-3.5 w-3.5 text-amber-600" />
+              <span>Bulk Discount</span>
+            </button>
+
+            <a
+              href={getExcelExportUrl("products")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Download Excel (.xlsx)</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={openNewProduct}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Product</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCatModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
-          >
-            <Plus className="h-3.5 w-3.5 text-sky-600" />
-            <span>Category</span>
-          </button>
+        {/* Stock Filter & Storefront Out-of-Stock Visibility Control */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {(
+              [
+                { id: "", label: "All Products" },
+                { id: "in", label: "In Stock" },
+                { id: "low", label: "Low Stock (≤5)" },
+                { id: "out", label: "Out of Stock" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setStockFilter(opt.id)}
+                className={`rounded-lg px-3 py-1.5 font-bold transition-colors ${
+                  stockFilter === opt.id
+                    ? "bg-emerald-600 text-white"
+                    : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setDiscountOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
+          <Switch
+            isSelected={showOutOfStockOnStore}
+            onChange={toggleOutOfStockVisibility}
+            size="sm"
           >
-            <Percent className="h-3.5 w-3.5 text-amber-600" />
-            <span>Bulk Discount</span>
-          </button>
-
-          <a
-            href={getExcelExportUrl("products")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Download Excel (.xlsx)</span>
-          </a>
-
-          <button
-            type="button"
-            onClick={openNewProduct}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7A1C3D] px-4 py-2 text-xs font-bold text-white hover:bg-[#61142F]"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Product</span>
-          </button>
+            <Switch.Control>
+              <Switch.Thumb />
+            </Switch.Control>
+            <Switch.Content className="text-xs font-bold text-zinc-700">
+              Show Out-of-Stock Products on Storefront
+            </Switch.Content>
+          </Switch>
         </div>
       </div>
 
@@ -322,22 +496,30 @@ export default function AdminProductsPage() {
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">Variants (SKU / Barcode)</th>
                 <th className="px-4 py-3 text-right">Stock</th>
-                <th className="px-4 py-3 text-right">Price Range</th>
+                <th className="px-4 py-3 text-right">Discount %</th>
+                <th className="px-4 py-3 text-right">Price</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-zinc-400">
+                  <td colSpan={7} className="py-10 text-center text-zinc-400">
                     Loading inventory...
+                  </td>
+                </tr>
+              ) : products.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-zinc-400">
+                    No products found matching your filter.
                   </td>
                 </tr>
               ) : (
                 products.map((p) => {
                   const totalStock = p.variants.reduce((acc, v) => acc + v.stock, 0);
-                  const prices = p.variants.map((v) => v.salePrice ?? v.regularPrice);
-                  const minP = Math.min(...prices);
+                  const prices = p.variants.map((v) => getEffectiveVariantPrice(v));
+                  const minEffective = Math.min(...prices.map((x) => x.effective));
+                  const maxDiscount = Math.max(...prices.map((x) => x.discountPercent), 0);
                   const catName =
                     typeof p.categoryId === "object" ? p.categoryId?.name : "Category";
                   return (
@@ -351,7 +533,9 @@ export default function AdminProductsPage() {
                           />
                           <div>
                             <div className="font-bold text-zinc-900">{p.title}</div>
-                            {p.titleBn && <div className="text-zinc-500">{p.titleBn}</div>}
+                            {p.brand && (
+                              <div className="text-[11px] text-zinc-400">{p.brand}</div>
+                            )}
                           </div>
                         </div>
                       </td>
@@ -373,9 +557,26 @@ export default function AdminProductsPage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right font-bold tabular-nums">{totalStock}</td>
-                      <td className="px-4 py-3 text-right font-bold tabular-nums text-[#7A1C3D]">
-                        {formatBdt(minP)}
+                      <td className="px-4 py-3 text-right font-bold tabular-nums">
+                        {totalStock === 0 ? (
+                          <span className="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                            Out (0)
+                          </span>
+                        ) : (
+                          totalStock
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {maxDiscount > 0 ? (
+                          <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700">
+                            -{maxDiscount}%
+                          </span>
+                        ) : (
+                          <span className="text-zinc-400">0%</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right font-bold tabular-nums text-emerald-700">
+                        {formatBdt(minEffective)}
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-1.5">
@@ -383,7 +584,7 @@ export default function AdminProductsPage() {
                             type="button"
                             onClick={() => openPrintBarcodes(p)}
                             title="Print Barcode Stickers"
-                            className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:bg-sky-50 hover:text-sky-700"
+                            className="rounded-lg border border-zinc-200 p-1.5 text-zinc-600 hover:bg-emerald-50 hover:text-emerald-700"
                           >
                             <Barcode className="h-3.5 w-3.5" />
                           </button>
@@ -414,8 +615,8 @@ export default function AdminProductsPage() {
 
       {/* Add / Edit Product Modal */}
       <Modal.Backdrop isOpen={editorOpen} onOpenChange={setEditorOpen}>
-        <Modal.Container size="lg" scroll="inside">
-          <Modal.Dialog className="max-w-4xl rounded-2xl bg-white p-6">
+        <Modal.Container size="full" scroll="inside">
+          <Modal.Dialog className="mx-auto w-full max-w-6xl rounded-2xl bg-white p-6">
             <Modal.Header>
               <Modal.Heading className="text-lg font-extrabold text-zinc-900">
                 {editingId ? "Edit Product & Variants" : "Add New Babyzee Product"}
@@ -424,27 +625,16 @@ export default function AdminProductsPage() {
             </Modal.Header>
             <Modal.Body>
               <form onSubmit={handleSaveProduct} className="mt-2 space-y-5 text-xs">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                  <div className="sm:col-span-2">
                     <label className="mb-1 block font-bold text-zinc-700">Product Title *</label>
                     <input
                       required
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+                      className="w-full rounded-lg border border-zinc-300 px-3 py-2 focus:border-emerald-600 focus:outline-none"
                     />
                   </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-zinc-700">Bangla Title</label>
-                    <input
-                      value={titleBn}
-                      onChange={(e) => setTitleBn(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div>
                     <label className="mb-1 block font-bold text-zinc-700">Category *</label>
                     <select
@@ -454,7 +644,7 @@ export default function AdminProductsPage() {
                         setCategoryId(e.target.value);
                         setSubCategoryId("");
                       }}
-                      className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+                      className="w-full rounded-lg border border-zinc-300 px-3 py-2 focus:border-emerald-600 focus:outline-none"
                     >
                       {topCategories.map((c) => (
                         <option key={c._id} value={c._id}>
@@ -468,7 +658,7 @@ export default function AdminProductsPage() {
                     <select
                       value={subCategoryId}
                       onChange={(e) => setSubCategoryId(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+                      className="w-full rounded-lg border border-zinc-300 px-3 py-2 focus:border-emerald-600 focus:outline-none"
                     >
                       <option value="">None</option>
                       {subCategories.map((c) => (
@@ -478,42 +668,45 @@ export default function AdminProductsPage() {
                       ))}
                     </select>
                   </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-zinc-700">Brand</label>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-6">
+                    <Switch isSelected={isDeal} onChange={setIsDeal} size="sm">
+                      <Switch.Control>
+                        <Switch.Thumb />
+                      </Switch.Control>
+                      <Switch.Content className="font-bold text-zinc-700">
+                        Show in Deals Carousel
+                      </Switch.Content>
+                    </Switch>
+                    <Switch isSelected={isFeatured} onChange={setIsFeatured} size="sm">
+                      <Switch.Control>
+                        <Switch.Thumb />
+                      </Switch.Control>
+                      <Switch.Content className="font-bold text-zinc-700">
+                        Featured Product
+                      </Switch.Content>
+                    </Switch>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <label className="font-bold text-zinc-700">Brand</label>
                     <input
                       value={brand}
                       onChange={(e) => setBrand(e.target.value)}
-                      className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+                      className="w-40 rounded-lg border border-zinc-300 px-3 py-1.5 focus:border-emerald-600 focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-6">
-                  <Switch isSelected={isDeal} onChange={setIsDeal} size="sm">
-                    <Switch.Control>
-                      <Switch.Thumb />
-                    </Switch.Control>
-                    <Switch.Content className="font-bold text-zinc-700">
-                      Show in Deals Carousel
-                    </Switch.Content>
-                  </Switch>
-                  <Switch isSelected={isFeatured} onChange={setIsFeatured} size="sm">
-                    <Switch.Control>
-                      <Switch.Thumb />
-                    </Switch.Control>
-                    <Switch.Content className="font-bold text-zinc-700">
-                      Featured Product
-                    </Switch.Content>
-                  </Switch>
-                </div>
-
                 {/* Cloudinary WebP Images */}
                 <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-zinc-800">
                       Product Images (Converted &amp; Stored as Cloudinary .webp)
                     </span>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 font-bold text-white hover:bg-zinc-800">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-700">
                       <ImagePlus className="h-3.5 w-3.5" />
                       <span>{uploading ? "Uploading..." : "Upload Images"}</span>
                       <input
@@ -578,162 +771,232 @@ export default function AdminProductsPage() {
                   )}
                 </div>
 
-                {/* Variant Matrix */}
+                {/* Variant Matrix with Fixed Sticky Headers & Per-Variant Discount % */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-zinc-800">
-                      Variants (Color, Size, SKU, Barcode, Cost/Regular/Sale Price, Stock)
+                      Variants Pricing, Discount % &amp; Inventory
                     </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setVariants((prev) => [
-                          ...prev,
-                          {
-                            ...EMPTY_VARIANT,
-                            sku: `BZ-${Date.now().toString().slice(-4)}-${prev.length + 1}`,
-                          },
-                        ])
-                      }
-                      className="rounded-lg bg-sky-50 px-2.5 py-1 font-bold text-sky-700 hover:bg-sky-100"
-                    >
-                      + Add Variant
-                    </button>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2 py-1">
+                        <span className="font-bold text-emerald-800">All Variants Discount:</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="90"
+                          value={productDiscountInput}
+                          onChange={(e) => setProductDiscountInput(e.target.value)}
+                          className="w-14 rounded border border-emerald-300 bg-white px-1.5 py-0.5 text-center font-bold text-zinc-900"
+                        />
+                        <span className="font-bold text-emerald-700">%</span>
+                        <button
+                          type="button"
+                          onClick={() => applyDiscountToAllVariants(Number(productDiscountInput || 0))}
+                          className="rounded bg-emerald-600 px-2 py-0.5 font-bold text-white hover:bg-emerald-700"
+                        >
+                          Apply
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => applyDiscountToAllVariants(0)}
+                          className="rounded border border-zinc-300 bg-white px-2 py-0.5 font-bold text-zinc-600 hover:bg-zinc-50"
+                        >
+                          Clear
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setVariants((prev) => [
+                            ...prev,
+                            {
+                              ...EMPTY_VARIANT,
+                              sku: `BZ-${Date.now().toString().slice(-4)}-${prev.length + 1}`,
+                            },
+                          ])
+                        }
+                        className="rounded-lg bg-emerald-50 px-3 py-1.5 font-bold text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                      >
+                        + Add Variant
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    {variants.map((v, idx) => (
-                      <div
-                        key={idx}
-                        className="grid grid-cols-2 gap-2 rounded-xl border border-zinc-200 p-2.5 sm:grid-cols-8"
-                      >
-                        <input
-                          required
-                          placeholder="SKU *"
-                          value={v.sku}
-                          onChange={(e) =>
-                            setVariants((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, sku: e.target.value.toUpperCase() } : row
-                              )
-                            )
-                          }
-                          className="rounded-lg border border-zinc-200 px-2 py-1.5 font-mono"
-                        />
-                        <div className="flex gap-1 col-span-2 sm:col-span-2">
-                          <input
-                            placeholder="Barcode (auto if blank)"
-                            value={v.barcode || ""}
-                            onChange={(e) =>
-                              setVariants((prev) =>
-                                prev.map((row, i) =>
-                                  i === idx ? { ...row, barcode: e.target.value } : row
-                                )
-                              )
-                            }
-                            className="w-full rounded-lg border border-zinc-200 px-2 py-1.5 font-mono"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => generateBarcodeForRow(idx)}
-                            title="Generate EAN-13 Barcode"
-                            className="rounded-lg border border-zinc-200 px-2 hover:bg-sky-50"
-                          >
-                            <Sparkles className="h-3.5 w-3.5 text-sky-600" />
-                          </button>
-                        </div>
-                        <input
-                          placeholder="Color"
-                          value={v.color || ""}
-                          onChange={(e) =>
-                            setVariants((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, color: e.target.value } : row
-                              )
-                            )
-                          }
-                          className="rounded-lg border border-zinc-200 px-2 py-1.5"
-                        />
-                        <input
-                          placeholder="Size"
-                          value={v.size || ""}
-                          onChange={(e) =>
-                            setVariants((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, size: e.target.value } : row
-                              )
-                            )
-                          }
-                          className="rounded-lg border border-zinc-200 px-2 py-1.5"
-                        />
-                        <input
-                          required
-                          type="number"
-                          min="0"
-                          placeholder="Cost ৳"
-                          value={v.costPrice}
-                          onChange={(e) =>
-                            setVariants((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, costPrice: Number(e.target.value) } : row
-                              )
-                            )
-                          }
-                          className="rounded-lg border border-zinc-200 px-2 py-1.5"
-                        />
-                        <input
-                          required
-                          type="number"
-                          min="0"
-                          placeholder="Regular ৳"
-                          value={v.regularPrice}
-                          onChange={(e) =>
-                            setVariants((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, regularPrice: Number(e.target.value) } : row
-                              )
-                            )
-                          }
-                          className="rounded-lg border border-zinc-200 px-2 py-1.5"
-                        />
-                        <div className="flex gap-1">
-                          <input
-                            type="number"
-                            min="0"
-                            placeholder="Sale ৳"
-                            value={v.salePrice ?? ""}
-                            onChange={(e) =>
-                              setVariants((prev) =>
-                                prev.map((row, i) =>
-                                  i === idx
-                                    ? {
-                                        ...row,
-                                        salePrice: e.target.value ? Number(e.target.value) : undefined,
-                                      }
-                                    : row
-                                )
-                              )
-                            }
-                            className="w-full rounded-lg border border-zinc-200 px-2 py-1.5"
-                          />
-                          <input
-                            required
-                            type="number"
-                            min="0"
-                            placeholder="Qty"
-                            value={v.stock}
-                            onChange={(e) =>
-                              setVariants((prev) =>
-                                prev.map((row, i) =>
-                                  i === idx ? { ...row, stock: Number(e.target.value) } : row
-                                )
-                              )
-                            }
-                            className="w-14 rounded-lg border border-zinc-200 px-2 py-1.5"
-                          />
-                        </div>
-                      </div>
-                    ))}
+                  <div className="max-h-72 overflow-auto rounded-xl border border-zinc-200">
+                    <table className="w-full min-w-[920px] border-collapse text-left text-xs">
+                      <thead className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-100 text-[11px] font-bold uppercase text-zinc-700 shadow-2xs">
+                        <tr>
+                          <th className="px-2.5 py-2.5">SKU *</th>
+                          <th className="px-2.5 py-2.5">Barcode</th>
+                          <th className="px-2.5 py-2.5">Color</th>
+                          <th className="px-2.5 py-2.5">Size</th>
+                          <th className="px-2.5 py-2.5">Cost (৳)</th>
+                          <th className="px-2.5 py-2.5">Regular (৳)</th>
+                          <th className="px-2.5 py-2.5 text-emerald-700">Discount (%)</th>
+                          <th className="px-2.5 py-2.5">Sale Price (৳)</th>
+                          <th className="px-2.5 py-2.5">Stock Qty</th>
+                          <th className="px-2 py-2.5 w-9" />
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-100 bg-white">
+                        {variants.map((v, idx) => (
+                          <tr key={idx} className="hover:bg-slate-50/70">
+                            <td className="px-2 py-2">
+                              <input
+                                required
+                                placeholder="SKU *"
+                                value={v.sku}
+                                onChange={(e) =>
+                                  setVariants((prev) =>
+                                    prev.map((row, i) =>
+                                      i === idx ? { ...row, sku: e.target.value.toUpperCase() } : row
+                                    )
+                                  )
+                                }
+                                className="w-32 rounded-lg border border-zinc-200 px-2 py-1.5 font-mono"
+                              />
+                            </td>
+                            <td className="px-2 py-2">
+                              <div className="flex items-center gap-1">
+                                <input
+                                  placeholder="Auto if blank"
+                                  value={v.barcode || ""}
+                                  onChange={(e) =>
+                                    setVariants((prev) =>
+                                      prev.map((row, i) =>
+                                        i === idx ? { ...row, barcode: e.target.value } : row
+                                      )
+                                    )
+                                  }
+                                  className="w-36 rounded-lg border border-zinc-200 px-2 py-1.5 font-mono"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => generateBarcodeForRow(idx)}
+                                  title="Generate EAN-13 Barcode"
+                                  className="rounded-lg border border-zinc-200 p-1.5 text-emerald-700 hover:bg-emerald-50"
+                                >
+                                  <RefreshCw className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                            <td className="px-2 py-2">
+                              <input
+                                placeholder="Color"
+                                value={v.color || ""}
+                                onChange={(e) =>
+                                  setVariants((prev) =>
+                                    prev.map((row, i) =>
+                                      i === idx ? { ...row, color: e.target.value } : row
+                                    )
+                                  )
+                                }
+                                className="w-24 rounded-lg border border-zinc-200 px-2 py-1.5"
+                              />
+                            </td>
+                            <td className="px-2 py-2">
+                              <input
+                                placeholder="Size"
+                                value={v.size || ""}
+                                onChange={(e) =>
+                                  setVariants((prev) =>
+                                    prev.map((row, i) =>
+                                      i === idx ? { ...row, size: e.target.value } : row
+                                    )
+                                  )
+                                }
+                                className="w-20 rounded-lg border border-zinc-200 px-2 py-1.5"
+                              />
+                            </td>
+                            <td className="px-2 py-2">
+                              <input
+                                required
+                                type="number"
+                                min="0"
+                                placeholder="0"
+                                value={v.costPrice}
+                                onChange={(e) =>
+                                  setVariants((prev) =>
+                                    prev.map((row, i) =>
+                                      i === idx ? { ...row, costPrice: Number(e.target.value) } : row
+                                    )
+                                  )
+                                }
+                                className="w-20 rounded-lg border border-zinc-200 px-2 py-1.5 tabular-nums"
+                              />
+                            </td>
+                            <td className="px-2 py-2">
+                              <input
+                                required
+                                type="number"
+                                min="0"
+                                placeholder="0"
+                                value={v.regularPrice}
+                                onChange={(e) => updateVariantRegularPrice(idx, e.target.value)}
+                                className="w-24 rounded-lg border border-zinc-200 px-2 py-1.5 font-semibold tabular-nums"
+                              />
+                            </td>
+                            <td className="px-2 py-2">
+                              <div className="flex items-center gap-1">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="90"
+                                  placeholder="0"
+                                  value={v.discountPercent || 0}
+                                  onChange={(e) => updateVariantDiscount(idx, e.target.value)}
+                                  className="w-16 rounded-lg border border-emerald-300 bg-emerald-50/50 px-2 py-1.5 font-bold text-emerald-800 tabular-nums"
+                                />
+                                <span className="font-bold text-zinc-500">%</span>
+                              </div>
+                            </td>
+                            <td className="px-2 py-2">
+                              <input
+                                type="number"
+                                min="0"
+                                placeholder="None"
+                                value={v.salePrice ?? ""}
+                                onChange={(e) => updateVariantSalePrice(idx, e.target.value)}
+                                className="w-24 rounded-lg border border-zinc-200 px-2 py-1.5 font-bold text-zinc-900 tabular-nums"
+                              />
+                            </td>
+                            <td className="px-2 py-2">
+                              <input
+                                required
+                                type="number"
+                                min="0"
+                                placeholder="0"
+                                value={v.stock}
+                                onChange={(e) =>
+                                  setVariants((prev) =>
+                                    prev.map((row, i) =>
+                                      i === idx ? { ...row, stock: Number(e.target.value) } : row
+                                    )
+                                  )
+                                }
+                                className="w-20 rounded-lg border border-zinc-200 px-2 py-1.5 font-semibold tabular-nums"
+                              />
+                            </td>
+                            <td className="px-2 py-2 text-center">
+                              {variants.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setVariants((prev) => prev.filter((_, i) => i !== idx))
+                                  }
+                                  className="rounded p-1 text-zinc-400 hover:bg-rose-50 hover:text-rose-600"
+                                  title="Remove Variant"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
 
@@ -750,7 +1013,7 @@ export default function AdminProductsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="w-full rounded-xl bg-[#7A1C3D] py-3 text-sm font-bold text-white hover:bg-[#61142F]"
+                  className="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700"
                 >
                   {saving ? "Saving..." : "Save Product"}
                 </button>
@@ -809,7 +1072,7 @@ export default function AdminProductsPage() {
                   <button
                     type="button"
                     onClick={() => handleBulkDiscount(false)}
-                    className="flex-1 rounded-xl bg-[#7A1C3D] py-2.5 font-bold text-white"
+                    className="flex-1 rounded-xl bg-emerald-600 py-2.5 font-bold text-white hover:bg-emerald-700"
                   >
                     Apply {bulkPct}% Off
                   </button>
@@ -876,7 +1139,7 @@ export default function AdminProductsPage() {
         </Modal.Container>
       </Modal.Backdrop>
 
-      {/* Quick Create Category Modal */}
+      {/* Quick Create Category Modal (No Bangla Name, with Cloudinary WebP Image) */}
       <Modal.Backdrop isOpen={catModalOpen} onOpenChange={setCatModalOpen}>
         <Modal.Container>
           <Modal.Dialog className="max-w-md rounded-2xl bg-white p-6">
@@ -895,13 +1158,15 @@ export default function AdminProductsPage() {
                       method: "POST",
                       body: JSON.stringify({
                         name: catName,
-                        nameBn: catNameBn,
                         parentId: catParentId || null,
+                        imageUrl: catImageUrl || undefined,
+                        imagePublicId: catImagePublicId || undefined,
                       }),
                     });
                     setCatName("");
-                    setCatNameBn("");
                     setCatParentId("");
+                    setCatImageUrl("");
+                    setCatImagePublicId("");
                     setCatModalOpen(false);
                     notify("Category created", "success");
                     loadData();
@@ -922,15 +1187,6 @@ export default function AdminProductsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-bold text-zinc-700">Bangla Name</label>
-                  <input
-                    value={catNameBn}
-                    onChange={(e) => setCatNameBn(e.target.value)}
-                    placeholder="e.g. ফিডিং বোতল"
-                    className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-                  />
-                </div>
-                <div>
                   <label className="mb-1 block font-bold text-zinc-700">
                     Parent Category (optional)
                   </label>
@@ -947,9 +1203,30 @@ export default function AdminProductsPage() {
                     ))}
                   </select>
                 </div>
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-zinc-700">Category Image (.webp)</span>
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 font-bold text-white hover:bg-emerald-700">
+                      <ImagePlus className="h-3.5 w-3.5" />
+                      <span>{catUploading ? "Uploading..." : "Upload"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCategoryImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  <input
+                    value={catImageUrl}
+                    onChange={(e) => setCatImageUrl(e.target.value)}
+                    placeholder="Or paste .webp image URL..."
+                    className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5"
+                  />
+                </div>
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-[#7A1C3D] py-2.5 font-bold text-white"
+                  className="w-full rounded-xl bg-emerald-600 py-2.5 font-bold text-white hover:bg-emerald-700"
                 >
                   Save Category
                 </button>

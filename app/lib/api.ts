@@ -6,12 +6,29 @@ export const API_BASE =
 export interface Category {
   _id: string;
   name: string;
-  nameBn?: string;
   slug: string;
   parentId?: string | null;
+  imagePublicId?: string;
   imageUrl?: string;
   sortOrder: number;
   isActive: boolean;
+}
+
+export interface SiteMedia {
+  headerLogoUrl: string;
+  winterDealsUrl: string;
+  babyBoySetUrl: string;
+  newbornComboUrl: string;
+  retailStoreUrl: string;
+  newArrivalsUrl: string;
+  letsPlayUrl: string;
+  seasonalLookbookUrl: string;
+}
+
+export interface SiteConfig {
+  _id: string;
+  showOutOfStockProducts: boolean;
+  media: SiteMedia;
 }
 
 export interface HeroBanner {
@@ -46,7 +63,6 @@ export interface ProductImage {
 export interface Product {
   _id: string;
   title: string;
-  titleBn?: string;
   slug: string;
   brand?: string;
   categoryId: Category | string;
@@ -59,6 +75,7 @@ export interface Product {
   isActive: boolean;
   images: ProductImage[];
   variants: ProductVariant[];
+  soldCount?: number;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -9,9 +9,11 @@ import { ProductCard } from "./ProductCard";
 import { SlideDrawer } from "./MotionBits";
 
 interface Facets {
+  categories: string[];
   brands: string[];
   colors: string[];
   sizes: string[];
+  hasDeals: boolean;
   minPrice: number;
   maxPrice: number;
 }
@@ -23,11 +25,13 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [facets, setFacets] = useState<Facets>({
+    categories: [],
     brands: [],
     colors: [],
     sizes: [],
+    hasDeals: false,
     minPrice: 0,
-    maxPrice: 10000,
+    maxPrice: 0,
   });
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -102,6 +106,12 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   }
 
   const activeCategoryObj = categories.find((c) => c.slug === category);
+  const availableCatSet = new Set(facets.categories || []);
+  const visibleCategories = categories.filter(
+    (c) => availableCatSet.has(c._id) || c.slug === category
+  );
+  const hasPriceFacet = facets.maxPrice > 0 || Boolean(minPrice || maxPrice);
+  const hasDealFacet = facets.hasDeals || deal === "true";
 
   const FilterPanel = (
     <div className="space-y-5 text-sm">
@@ -116,56 +126,78 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
         </button>
       </div>
 
-      {/* Price Range */}
-      <div className="border-b border-zinc-100 pb-4">
-        <h3 className="mb-2.5 font-bold text-zinc-800">Price range (৳)</h3>
-        <div className="grid grid-cols-2 gap-2">
-          <input
-            type="number"
-            placeholder="Min"
-            defaultValue={minPrice}
-            onBlur={(e) => updateFilter("minPrice", e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#7A1C3D] focus:outline-none"
-          />
-          <input
-            type="number"
-            placeholder="Max"
-            defaultValue={maxPrice}
-            onBlur={(e) => updateFilter("maxPrice", e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#7A1C3D] focus:outline-none"
-          />
+      {/* Price Range (only when priced products exist) */}
+      {hasPriceFacet && (
+        <div className="border-b border-zinc-100 pb-4">
+          <h3 className="mb-2.5 font-bold text-zinc-800">Price range (৳)</h3>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              placeholder={facets.minPrice ? `Min ${facets.minPrice}` : "Min"}
+              defaultValue={minPrice}
+              onBlur={(e) => updateFilter("minPrice", e.target.value)}
+              className="w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#7A1C3D] focus:outline-none"
+            />
+            <input
+              type="number"
+              placeholder={facets.maxPrice ? `Max ${facets.maxPrice}` : "Max"}
+              defaultValue={maxPrice}
+              onBlur={(e) => updateFilter("maxPrice", e.target.value)}
+              className="w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#7A1C3D] focus:outline-none"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Category Filter */}
-      <div className="border-b border-zinc-100 pb-4">
-        <h3 className="mb-2.5 font-bold text-zinc-800">Category</h3>
-        <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
-          <Link
-            href="/shop"
-            className={`block rounded-md px-2 py-1 text-xs ${
-              !category ? "bg-rose-50 font-bold text-[#7A1C3D]" : "text-zinc-600 hover:bg-zinc-50"
+      {/* Discount / Deals toggle (only when discounted products exist) */}
+      {hasDealFacet && (
+        <div className="border-b border-zinc-100 pb-4">
+          <h3 className="mb-2.5 font-bold text-zinc-800">Offers</h3>
+          <button
+            type="button"
+            onClick={() => updateFilter("deal", deal === "true" ? "" : "true")}
+            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+              deal === "true"
+                ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
+                : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
             }`}
           >
-            All Categories
-          </Link>
-          {categories.map((cat) => (
+            On Sale / Deals Only
+          </button>
+        </div>
+      )}
+
+      {/* Category Filter (only shows categories that currently have products) */}
+      {visibleCategories.length > 0 && (
+        <div className="border-b border-zinc-100 pb-4">
+          <h3 className="mb-2.5 font-bold text-zinc-800">Category</h3>
+          <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
             <Link
-              key={cat._id}
-              href={`/category/${cat.slug}`}
+              href="/shop"
               className={`block rounded-md px-2 py-1 text-xs ${
-                cat.parentId ? "pl-4" : "font-semibold"
-              } ${
-                category === cat.slug
-                  ? "bg-rose-50 font-bold text-[#7A1C3D]"
-                  : "text-zinc-600 hover:bg-zinc-50"
+                !category ? "bg-rose-50 font-bold text-[#7A1C3D]" : "text-zinc-600 hover:bg-zinc-50"
               }`}
             >
-              {cat.name}
+              All Categories
             </Link>
-          ))}
+            {visibleCategories.map((cat) => (
+              <Link
+                key={cat._id}
+                href={`/category/${cat.slug}`}
+                className={`block rounded-md px-2 py-1 text-xs ${
+                  cat.parentId ? "pl-4" : "font-semibold"
+                } ${
+                  category === cat.slug
+                    ? "bg-rose-50 font-bold text-[#7A1C3D]"
+                    : "text-zinc-600 hover:bg-zinc-50"
+                }`}
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Brand */}
       {facets.brands.length > 0 && (
@@ -275,6 +307,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
               className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 focus:border-[#7A1C3D] focus:outline-none"
             >
               <option value="newest">Sort: Latest</option>
+              <option value="best_selling">Sort: Best Selling</option>
               <option value="featured">Sort: Featured</option>
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>

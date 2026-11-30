@@ -203,7 +203,7 @@ export default function AdminAccountingPage() {
             type="button"
             onClick={() => setTab(t.id)}
             className={`rounded-xl px-4 py-2 text-xs font-bold ${
-              tab === t.id ? "bg-[#7A1C3D] text-white" : "bg-white text-zinc-700 border border-zinc-200"
+              tab === t.id ? "bg-emerald-600 text-white" : "bg-white text-zinc-700 border border-zinc-200"
             }`}
           >
             {t.label}
@@ -262,7 +262,7 @@ export default function AdminAccountingPage() {
             </div>
             <button
               type="submit"
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7A1C3D] py-2.5 font-bold text-white"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 font-bold text-white hover:bg-emerald-700"
             >
               <Plus className="h-4 w-4" />
               <span>Add Expense</span>
