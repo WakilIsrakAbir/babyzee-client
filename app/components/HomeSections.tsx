@@ -444,8 +444,8 @@ export function HomeSections({
       {/* 7. Retail Stores Split Banner */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <FadeInUp>
-          <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-zinc-200 bg-[#F7F7F7] md:grid-cols-2">
-            <div className="h-64 w-full overflow-hidden bg-zinc-200 md:h-full md:min-h-[280px]">
+          <div className="grid grid-cols-1 overflow-hidden bg-[#F7F7F7] md:grid-cols-2">
+            <div className="h-72 w-full overflow-hidden bg-zinc-200 sm:h-80 md:h-[340px]">
               <img
                 src={optimizeWebpUrl(
                   media?.retailStoreUrl ||
@@ -456,10 +456,10 @@ export function HomeSections({
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="flex flex-col items-start justify-center p-8 sm:p-12">
-              <Store className="h-8 w-8 text-zinc-400" />
-              <h3 className="mt-3 text-2xl font-extrabold text-zinc-900">Retail stores</h3>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-600">
+            <div className="flex flex-col items-start justify-center p-10 sm:p-16">
+              <Store className="h-9 w-9 stroke-[1.5] text-teal-600/70" />
+              <h3 className="mt-4 text-xl font-extrabold text-zinc-900">Retail stores</h3>
+              <p className="mt-2 max-w-sm text-xs leading-relaxed text-zinc-600">
                 Visit our Dhaka outlet at Modina Shopping Complex, Bosila City Developers,
                 Mohammadpur to check fabric quality, sizing, and newborn combos in person.
               </p>
