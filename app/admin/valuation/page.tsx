@@ -140,33 +140,52 @@ export default function AdminValuationPage() {
         </div>
       </div>
 
-      {/* Charts (1 Graph Per Row) */}
-      <div className="grid grid-cols-1 gap-6">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+      {/* Charts (2-in-1 Row) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Cost vs Retail Valuation by Category
           </h3>
-          <div className="h-80 w-full">
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={byCategory}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E4E7" />
-                <XAxis dataKey="categoryName" fontSize={11} />
-                <YAxis fontSize={11} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="costValuation" name="Cost (৳)" fill="#64748B" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="retailValuation" name="Retail (৳)" fill="#059669" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="potentialProfit" name="Profit (৳)" fill="#0EA5E9" radius={[4, 4, 0, 0]} />
+              <BarChart data={byCategory} barGap={4}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
+                <XAxis
+                  dataKey="categoryName"
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <YAxis
+                  fontSize={11}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#71717A" }}
+                />
+                <Tooltip
+                  cursor={{ fill: "rgba(5, 150, 105, 0.06)" }}
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #E4E4E7",
+                    boxShadow: "0 10px 25px -5px rgb(0 0 0 / 0.08)",
+                    fontSize: "12px",
+                  }}
+                />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
+                <Bar dataKey="costValuation" name="Cost (৳)" fill="#64748B" barSize={22} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="retailValuation" name="Retail (৳)" fill="#059669" barSize={22} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="potentialProfit" name="Profit (৳)" fill="#0EA5E9" barSize={22} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Category Share of Retail Stock Value
           </h3>
-          <div className="h-80 w-full">
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie

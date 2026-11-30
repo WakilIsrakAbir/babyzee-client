@@ -406,13 +406,13 @@ export default function AdminOverviewPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs lg:col-span-2">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">
             Category-Wise Stock Valuation (Cost vs Retail)
           </h3>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={graphs.categoryValuation}>
+              <BarChart data={graphs.categoryValuation} barGap={6}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F4F5" />
                 <XAxis
                   dataKey="categoryName"
@@ -428,6 +428,7 @@ export default function AdminOverviewPage() {
                   tick={{ fill: "#71717A" }}
                 />
                 <Tooltip
+                  cursor={{ fill: "rgba(5, 150, 105, 0.06)" }}
                   contentStyle={{
                     borderRadius: "12px",
                     border: "1px solid #E4E4E7",
@@ -436,14 +437,14 @@ export default function AdminOverviewPage() {
                   }}
                 />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: "12px" }} />
-                <Bar dataKey="costValuation" name="Cost Value (৳)" fill="#94A3B8" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="retailValuation" name="Retail Value (৳)" fill="#059669" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="costValuation" name="Cost Value (৳)" fill="#94A3B8" barSize={26} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="retailValuation" name="Retail Value (৳)" fill="#059669" barSize={26} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs lg:col-span-2">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs">
           <h3 className="mb-4 text-sm font-extrabold text-zinc-900">Top Selling Products</h3>
           <div className="h-72 w-full">
             {graphs.topProducts.length === 0 ? (
@@ -464,13 +465,14 @@ export default function AdminOverviewPage() {
                   <YAxis
                     type="category"
                     dataKey="title"
-                    width={170}
+                    width={140}
                     fontSize={11}
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: "#3F3F46" }}
                   />
                   <Tooltip
+                    cursor={{ fill: "rgba(5, 150, 105, 0.06)" }}
                     contentStyle={{
                       borderRadius: "12px",
                       border: "1px solid #E4E4E7",
@@ -478,7 +480,7 @@ export default function AdminOverviewPage() {
                       fontSize: "12px",
                     }}
                   />
-                  <Bar dataKey="revenue" name="Revenue (৳)" fill="#059669" radius={[0, 6, 6, 0]} />
+                  <Bar dataKey="revenue" name="Revenue (৳)" fill="#059669" barSize={24} radius={[0, 6, 6, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
