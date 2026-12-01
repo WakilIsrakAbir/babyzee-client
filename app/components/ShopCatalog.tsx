@@ -395,7 +395,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   return (
     <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-0 pb-10 sm:px-6">
       {/* Sticky Breadcrumb */}
-      <div className="sticky top-[64px] z-30 -mx-4 mb-4 border-b border-zinc-100 bg-white/95 px-4 py-2.5 text-xs text-zinc-500 backdrop-blur-xs sm:-mx-6 sm:px-6 lg:top-[105px]">
+      <div className="sticky top-[110px] z-30 -mx-4 mb-4 border-b border-zinc-100 bg-white px-4 py-3 text-xs text-zinc-500 sm:-mx-6 sm:px-6">
         <Link href="/" className="hover:text-[#7A1C3D]">
           Home
         </Link>{" "}
