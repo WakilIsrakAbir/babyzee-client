@@ -133,8 +133,8 @@ export default function ProductDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      {/* Breadcrumb */}
-      <nav className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+      {/* Sticky Breadcrumb */}
+      <nav className="sticky top-[106px] z-30 -mx-4 mb-6 flex flex-wrap items-center gap-1.5 border-b border-zinc-100 bg-white/95 px-4 py-2.5 text-xs text-zinc-500 backdrop-blur-xs sm:-mx-6 sm:px-6">
         <Link href="/" className="hover:text-[#7A1C3D]">
           Home
         </Link>

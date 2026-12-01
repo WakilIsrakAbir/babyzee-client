@@ -355,14 +355,16 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
 
   return (
     <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-6 sm:px-6">
-      {/* Breadcrumb & Header */}
+      {/* Sticky Breadcrumb */}
+      <div className="sticky top-[106px] z-30 -mx-4 mb-4 border-b border-zinc-100 bg-white/95 px-4 py-2.5 text-xs text-zinc-500 backdrop-blur-xs sm:-mx-6 sm:px-6">
+        <Link href="/" className="hover:text-[#7A1C3D]">
+          Home
+        </Link>{" "}
+        / <span className="font-medium text-zinc-800">{activeCategoryObj?.name || "Shop"}</span>
+      </div>
+
+      {/* Header */}
       <div className="mb-6">
-        <div className="text-xs text-zinc-500">
-          <Link href="/" className="hover:text-[#7A1C3D]">
-            Home
-          </Link>{" "}
-          / <span className="text-zinc-800">{activeCategoryObj?.name || "Shop"}</span>
-        </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-zinc-900 sm:text-3xl">
