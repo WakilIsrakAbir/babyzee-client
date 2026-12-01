@@ -27,7 +27,7 @@ export interface ToastItem {
 interface StoreContextValue {
   user: UserProfile | null;
   authLoading: boolean;
-  refreshUser: () => Promise<void>;
+  refreshUser: (directUser?: UserProfile) => Promise<void>;
   logout: () => Promise<void>;
   cart: CartItem[];
   cartCount: number;
@@ -67,7 +67,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }, 3200);
   }, []);
 
-  const refreshUser = useCallback(async () => {
+  const refreshUser = useCallback(async (directUser?: UserProfile) => {
+    if (directUser) {
+      setUser(directUser);
+      const directWish = (directUser.wishlist || []).map((w) =>
+        typeof w === "string" ? w : w._id
+      );
+      setWishlistIds(directWish);
+      setAuthLoading(false);
+      return;
+    }
     try {
       const res = await apiFetch<UserProfile>("/api/auth/me");
       setUser(res.data);

@@ -100,7 +100,7 @@ export default function AccountPage() {
       if (res.data?.token) {
         setAuthToken(res.data.token);
       }
-      await refreshUser();
+      await refreshUser(res.data?.user);
       notify("Welcome to Babyzee BD!", "success");
       const redirect = new URLSearchParams(window.location.search).get("redirect");
       if (redirect) {

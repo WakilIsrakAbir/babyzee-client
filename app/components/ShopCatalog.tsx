@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { apiFetch, Category, Product } from "../lib/api";
 import { ProductCard } from "./ProductCard";
 import { SlideDrawer } from "./MotionBits";
@@ -37,6 +37,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const topRef = useRef<HTMLDivElement | null>(null);
 
   const q = searchParams.get("q") || "";
   const category = initialCategorySlug || searchParams.get("category") || "";
@@ -96,9 +97,14 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
     const next = new URLSearchParams(searchParams.toString());
     if (val) next.set(key, val);
     else next.delete(key);
-    next.set("page", "1");
+    if (key !== "page") {
+      next.set("page", "1");
+    }
     const base = initialCategorySlug ? `/category/${initialCategorySlug}` : "/shop";
-    router.push(`${base}?${next.toString()}`);
+    router.push(`${base}?${next.toString()}`, { scroll: false });
+    if (key === "page") {
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function clearAll() {
@@ -271,7 +277,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-6 sm:px-6">
       {/* Breadcrumb & Header */}
       <div className="mb-6">
         <div className="text-xs text-zinc-500">
@@ -349,13 +355,23 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
               </div>
 
               {totalPages > 1 && (
-                <div className="mt-8 flex justify-center gap-2">
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => updateFilter("page", String(Math.max(1, page - 1)))}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-bold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>Prev</span>
+                  </button>
+
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
                     <button
                       key={pg}
                       type="button"
                       onClick={() => updateFilter("page", String(pg))}
-                      className={`h-9 min-w-9 rounded-lg border px-3 text-xs font-bold ${
+                      className={`h-9 min-w-9 rounded-lg border px-3 text-xs font-bold transition-colors ${
                         page === pg
                           ? "border-[#7A1C3D] bg-[#7A1C3D] text-white"
                           : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
@@ -364,6 +380,16 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
                       {pg}
                     </button>
                   ))}
+
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => updateFilter("page", String(Math.min(totalPages, page + 1)))}
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-bold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               )}
             </>
