@@ -60,6 +60,10 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   const deal = searchParams.get("deal") || "";
   const sort = searchParams.get("sort") || "newest";
   const page = Number(searchParams.get("page") || 1);
+  const limit = Number(searchParams.get("limit") || 12);
+  const cacheRef = useRef<
+    Map<string, { items: Product[]; total: number; totalPages: number; facets?: Facets }>
+  >(new Map());
 
   useEffect(() => {
     apiFetch<Category[]>("/api/catalog/categories")
@@ -79,22 +83,57 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
     if (deal) params.set("deal", deal);
     if (sort) params.set("sort", sort);
     params.set("page", String(page));
-    params.set("limit", "12");
+    params.set("limit", String(limit));
+
+    const queryKey = params.toString();
+    const cached = cacheRef.current.get(queryKey);
+    if (cached) {
+      setProducts(cached.items);
+      setTotal(cached.total);
+      setTotalPages(cached.totalPages);
+      if (cached.facets) setFacets(cached.facets);
+      setLoading(false);
+    }
 
     let active = true;
-    queueMicrotask(() => {
-      if (active) setLoading(true);
-    });
-    apiFetch<Product[]>(`/api/catalog/products?${params.toString()}`)
+    if (!cached) {
+      queueMicrotask(() => {
+        if (active) setLoading(true);
+      });
+    }
+    apiFetch<Product[]>(`/api/catalog/products?${queryKey}`)
       .then((res) => {
         if (!active) return;
+        const t = Number(res.meta?.total || 0);
+        const tp = Number(res.meta?.totalPages || 1);
+        const f = res.meta?.facets as Facets | undefined;
+        cacheRef.current.set(queryKey, { items: res.data, total: t, totalPages: tp, facets: f });
         setProducts(res.data);
-        setTotal(Number(res.meta?.total || 0));
-        setTotalPages(Number(res.meta?.totalPages || 1));
-        if (res.meta?.facets) setFacets(res.meta.facets as Facets);
+        setTotal(t);
+        setTotalPages(tp);
+        if (f) setFacets(f);
+
+        // Prefetch next page silently for instant pagination
+        if (page < tp) {
+          const nextParams = new URLSearchParams(params.toString());
+          nextParams.set("page", String(page + 1));
+          const nextKey = nextParams.toString();
+          if (!cacheRef.current.has(nextKey)) {
+            apiFetch<Product[]>(`/api/catalog/products?${nextKey}`)
+              .then((nRes) => {
+                cacheRef.current.set(nextKey, {
+                  items: nRes.data,
+                  total: Number(nRes.meta?.total || t),
+                  totalPages: Number(nRes.meta?.totalPages || tp),
+                  facets: nRes.meta?.facets as Facets | undefined,
+                });
+              })
+              .catch(() => {});
+          }
+        }
       })
       .catch(() => {
-        if (active) setProducts([]);
+        if (active && !cached) setProducts([]);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -102,7 +141,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
     return () => {
       active = false;
     };
-  }, [q, category, brand, color, size, minPrice, maxPrice, deal, sort, page]);
+  }, [q, category, brand, color, size, minPrice, maxPrice, deal, sort, page, limit]);
 
   function updateFilter(key: string, val: string) {
     const next = new URLSearchParams(searchParams.toString());
@@ -354,9 +393,9 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   );
 
   return (
-    <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-6 sm:px-6">
+    <div ref={topRef} className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-0 pb-10 sm:px-6">
       {/* Sticky Breadcrumb */}
-      <div className="sticky top-[106px] z-30 -mx-4 mb-4 border-b border-zinc-100 bg-white/95 px-4 py-2.5 text-xs text-zinc-500 backdrop-blur-xs sm:-mx-6 sm:px-6">
+      <div className="sticky top-[64px] z-30 -mx-4 mb-4 border-b border-zinc-100 bg-white/95 px-4 py-2.5 text-xs text-zinc-500 backdrop-blur-xs sm:-mx-6 sm:px-6 lg:top-[105px]">
         <Link href="/" className="hover:text-[#7A1C3D]">
           Home
         </Link>{" "}
@@ -438,9 +477,25 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
               </div>
 
               <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-5">
-                <span className="text-xs font-medium text-zinc-500">
-                  Page {page} of {totalPages} ({total} products)
-                </span>
+                <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-500">
+                  <span>
+                    Page {page} of {totalPages} ({total} products)
+                  </span>
+                  <label className="inline-flex items-center gap-1.5">
+                    <span>Show:</span>
+                    <select
+                      value={limit}
+                      onChange={(e) => updateFilter("limit", e.target.value)}
+                      className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-xs font-bold text-zinc-700 focus:border-[#7A1C3D] focus:outline-none"
+                    >
+                      {[12, 24, 36, 48].map((n) => (
+                        <option key={n} value={n}>
+                          {n} / page
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"

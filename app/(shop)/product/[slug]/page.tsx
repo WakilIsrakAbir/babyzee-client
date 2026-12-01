@@ -132,9 +132,9 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-0 pb-10 sm:px-6">
       {/* Sticky Breadcrumb */}
-      <nav className="sticky top-[106px] z-30 -mx-4 mb-6 flex flex-wrap items-center gap-1.5 border-b border-zinc-100 bg-white/95 px-4 py-2.5 text-xs text-zinc-500 backdrop-blur-xs sm:-mx-6 sm:px-6">
+      <nav className="sticky top-[64px] z-30 -mx-4 mb-6 flex flex-wrap items-center gap-1.5 border-b border-zinc-100 bg-white/95 px-4 py-2.5 text-xs text-zinc-500 backdrop-blur-xs sm:-mx-6 sm:px-6 lg:top-[105px]">
         <Link href="/" className="hover:text-[#7A1C3D]">
           Home
         </Link>
@@ -158,9 +158,9 @@ export default function ProductDetailPage() {
         <span className="font-medium text-zinc-800">{product.title}</span>
       </nav>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left Gallery: Vertical Thumbnails + Main .webp Image */}
-        <div className="lg:col-span-6 flex flex-col-reverse gap-3 sm:flex-row">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Left Gallery: Vertical Thumbnails + Fixed-Size Main .webp Image */}
+        <div className="lg:col-span-6 lg:sticky lg:top-40 flex flex-col-reverse gap-3 sm:flex-row">
           <div className="flex gap-2 overflow-x-auto sm:flex-col sm:w-20">
             {(product.images.length > 0
               ? product.images
@@ -170,24 +170,24 @@ export default function ProductDetailPage() {
                 key={`${img.publicId}-${i}`}
                 type="button"
                 onClick={() => setActiveImage(img.url)}
-                className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border p-1 bg-zinc-50 ${
+                className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border bg-zinc-50 ${
                   activeImage === img.url ? "border-[#7A1C3D] ring-1 ring-[#7A1C3D]" : "border-zinc-200"
                 }`}
               >
                 <img
                   src={optimizeWebpUrl(img.url, 200)}
                   alt={img.alt || product.title}
-                  className="h-full w-full object-contain"
+                  className="h-full w-full object-cover"
                 />
               </button>
             ))}
           </div>
 
-          <div className="relative flex-1 overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-50 p-4">
+          <div className="relative h-[380px] flex-1 overflow-hidden rounded-2xl border border-zinc-200/80 bg-zinc-50 sm:h-[460px]">
             <img
               src={optimizeWebpUrl(activeImage, 1000)}
               alt={product.title}
-              className="mx-auto aspect-square w-full max-h-[500px] object-contain"
+              className="h-full w-full object-cover"
             />
             {isOnSale && (
               <span className="absolute left-4 top-4 rounded-full bg-[#7A1C3D] px-3 py-1 text-xs font-bold text-white">

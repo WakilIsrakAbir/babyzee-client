@@ -380,8 +380,13 @@ export function StoreShell({
       {/* Main Content */}
       <main className="flex-1">{children}</main>
 
-      {/* Editorial Storefront Footer */}
-      <footer className="mt-16 border-t border-zinc-200 bg-white pb-24 pt-12 lg:pb-10 print:hidden">
+      {/* Editorial Storefront Footer (hidden on product/catalog pages) */}
+      {!(
+        pathname.startsWith("/shop") ||
+        pathname.startsWith("/category") ||
+        pathname.startsWith("/product")
+      ) && (
+        <footer className="mt-16 border-t border-zinc-200 bg-white pb-24 pt-12 lg:pb-10 print:hidden">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {/* Useful Links */}
           <div>
@@ -562,6 +567,7 @@ export function StoreShell({
           </div>
         </div>
       </footer>
+      )}
 
       {/* Mobile Bottom Quick Bar */}
       <div className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-4 border-t border-zinc-200 bg-white/95 py-2 text-[11px] font-medium text-zinc-600 backdrop-blur-md lg:hidden print:hidden">
