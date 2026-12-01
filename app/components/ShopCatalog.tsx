@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
 import { apiFetch, Category, Product } from "../lib/api";
 import { ProductCard } from "./ProductCard";
 import { SlideDrawer } from "./MotionBits";
@@ -37,7 +37,18 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    price: false,
+    category: false,
+    brand: false,
+    color: false,
+    size: false,
+  });
   const topRef = useRef<HTMLDivElement | null>(null);
+
+  function toggleSection(key: string) {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   const q = searchParams.get("q") || "";
   const category = initialCategorySlug || searchParams.get("category") || "";
@@ -120,8 +131,8 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
   const hasDealFacet = facets.hasDeals || deal === "true";
 
   const FilterPanel = (
-    <div className="space-y-5 text-sm">
-      <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
+    <div className="space-y-1 text-sm">
+      <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
         <span className="font-bold text-zinc-900">Filters</span>
         <button
           type="button"
@@ -132,11 +143,22 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
         </button>
       </div>
 
-      {/* Price Range (only when priced products exist) */}
-      {hasPriceFacet && (
-        <div className="border-b border-zinc-100 pb-4">
-          <h3 className="mb-2.5 font-bold text-zinc-800">Price range (৳)</h3>
-          <div className="grid grid-cols-2 gap-2">
+      {/* Price Range */}
+      <div className="border-b border-zinc-200 py-3">
+        <button
+          type="button"
+          onClick={() => toggleSection("price")}
+          className="flex w-full items-center justify-between text-left font-bold text-zinc-800"
+        >
+          <span>Price range (৳)</span>
+          <ChevronDown
+            className={`h-4 w-4 text-zinc-500 transition-transform duration-150 ${
+              openSections.price || minPrice || maxPrice ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        {(openSections.price || minPrice || maxPrice) && (
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <input
               type="number"
               placeholder={facets.minPrice ? `Min ${facets.minPrice}` : "Min"}
@@ -152,32 +174,25 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
               className="w-full rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs focus:border-[#7A1C3D] focus:outline-none"
             />
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Discount / Deals toggle (only when discounted products exist) */}
-      {hasDealFacet && (
-        <div className="border-b border-zinc-100 pb-4">
-          <h3 className="mb-2.5 font-bold text-zinc-800">Offers</h3>
-          <button
-            type="button"
-            onClick={() => updateFilter("deal", deal === "true" ? "" : "true")}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-              deal === "true"
-                ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
-                : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+      {/* Category */}
+      <div className="border-b border-zinc-200 py-3">
+        <button
+          type="button"
+          onClick={() => toggleSection("category")}
+          className="flex w-full items-center justify-between text-left font-bold text-zinc-800"
+        >
+          <span>Category</span>
+          <ChevronDown
+            className={`h-4 w-4 text-zinc-500 transition-transform duration-150 ${
+              openSections.category ? "rotate-180" : ""
             }`}
-          >
-            On Sale / Deals Only
-          </button>
-        </div>
-      )}
-
-      {/* Category Filter (only shows categories that currently have products) */}
-      {visibleCategories.length > 0 && (
-        <div className="border-b border-zinc-100 pb-4">
-          <h3 className="mb-2.5 font-bold text-zinc-800">Category</h3>
-          <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
+          />
+        </button>
+        {openSections.category && (
+          <div className="mt-2.5 max-h-52 space-y-1 overflow-y-auto pr-1">
             <Link
               href="/shop"
               className={`block rounded-md px-2 py-1 text-xs ${
@@ -186,7 +201,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
             >
               All Categories
             </Link>
-            {visibleCategories.map((cat) => (
+            {(visibleCategories.length > 0 ? visibleCategories : categories).map((cat) => (
               <Link
                 key={cat._id}
                 href={`/category/${cat.slug}`}
@@ -202,75 +217,137 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
               </Link>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Brand */}
-      {facets.brands.length > 0 && (
-        <div className="border-b border-zinc-100 pb-4">
-          <h3 className="mb-2.5 font-bold text-zinc-800">Brand</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {facets.brands.map((b) => (
-              <button
-                key={b}
-                type="button"
-                onClick={() => updateFilter("brand", brand === b ? "" : b)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                  brand === b
-                    ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
-                    : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
-                }`}
-              >
-                {b}
-              </button>
-            ))}
+      <div className="border-b border-zinc-200 py-3">
+        <button
+          type="button"
+          onClick={() => toggleSection("brand")}
+          className="flex w-full items-center justify-between text-left font-bold text-zinc-800"
+        >
+          <span>Brand</span>
+          <ChevronDown
+            className={`h-4 w-4 text-zinc-500 transition-transform duration-150 ${
+              openSections.brand || brand ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        {(openSections.brand || brand) && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {facets.brands.length === 0 ? (
+              <span className="text-xs text-zinc-400">No brands</span>
+            ) : (
+              facets.brands.map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  onClick={() => updateFilter("brand", brand === b ? "" : b)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                    brand === b
+                      ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
+                      : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                  }`}
+                >
+                  {b}
+                </button>
+              ))
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Color */}
-      {facets.colors.length > 0 && (
-        <div className="border-b border-zinc-100 pb-4">
-          <h3 className="mb-2.5 font-bold text-zinc-800">Color</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {facets.colors.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => updateFilter("color", color === c ? "" : c)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                  color === c
-                    ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
-                    : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+      <div className="border-b border-zinc-200 py-3">
+        <button
+          type="button"
+          onClick={() => toggleSection("color")}
+          className="flex w-full items-center justify-between text-left font-bold text-zinc-800"
+        >
+          <span>Color</span>
+          <ChevronDown
+            className={`h-4 w-4 text-zinc-500 transition-transform duration-150 ${
+              openSections.color || color ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        {(openSections.color || color) && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {facets.colors.length === 0 ? (
+              <span className="text-xs text-zinc-400">No colors</span>
+            ) : (
+              facets.colors.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => updateFilter("color", color === c ? "" : c)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                    color === c
+                      ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
+                      : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))
+            )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Size */}
-      {facets.sizes.length > 0 && (
-        <div>
-          <h3 className="mb-2.5 font-bold text-zinc-800">Size</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {facets.sizes.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => updateFilter("size", size === s ? "" : s)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                  size === s
-                    ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
-                    : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+      <div className="border-b border-zinc-200 py-3">
+        <button
+          type="button"
+          onClick={() => toggleSection("size")}
+          className="flex w-full items-center justify-between text-left font-bold text-zinc-800"
+        >
+          <span>Size</span>
+          <ChevronDown
+            className={`h-4 w-4 text-zinc-500 transition-transform duration-150 ${
+              openSections.size || size ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+        {(openSections.size || size) && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {facets.sizes.length === 0 ? (
+              <span className="text-xs text-zinc-400">No sizes</span>
+            ) : (
+              facets.sizes.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => updateFilter("size", size === s ? "" : s)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                    size === s
+                      ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
+                      : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))
+            )}
           </div>
+        )}
+      </div>
+
+      {/* Offers */}
+      {hasDealFacet && (
+        <div className="pt-3">
+          <button
+            type="button"
+            onClick={() => updateFilter("deal", deal === "true" ? "" : "true")}
+            className={`w-full rounded-lg border px-3 py-2 text-xs font-semibold ${
+              deal === "true"
+                ? "border-[#7A1C3D] bg-rose-50 text-[#7A1C3D]"
+                : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+            }`}
+          >
+            On Sale / Deals Only
+          </button>
         </div>
       )}
     </div>
@@ -326,7 +403,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
         <aside className="hidden lg:col-span-3 lg:block">{FilterPanel}</aside>
 
         <div className="lg:col-span-9">
-          {loading ? (
+          {loading && products.length === 0 ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div
@@ -348,14 +425,21 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+              <div
+                className={`grid grid-cols-2 gap-4 transition-opacity duration-200 sm:grid-cols-3 xl:grid-cols-4 ${
+                  loading ? "pointer-events-none opacity-60" : "opacity-100"
+                }`}
+              >
                 {products.map((product) => (
                   <ProductCard key={product._id} product={product} />
                 ))}
               </div>
 
-              {totalPages > 1 && (
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-5">
+                <span className="text-xs font-medium text-zinc-500">
+                  Page {page} of {totalPages} ({total} products)
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={page <= 1}
@@ -391,7 +475,7 @@ export function ShopCatalog({ initialCategorySlug = "" }: { initialCategorySlug?
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
-              )}
+              </div>
             </>
           )}
         </div>
