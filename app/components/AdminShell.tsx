@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
-  Calculator,
   Image as ImageIcon,
   LogOut,
   Menu,
@@ -30,7 +29,6 @@ const NAV_ITEMS = [
   { href: "/admin/hero", label: "Banners, Media & Categories", icon: ImageIcon },
   { href: "/admin/valuation", label: "Stock Valuation", icon: PieChart },
   { href: "/admin/sales", label: "Sales History", icon: Receipt },
-  { href: "/admin/accounting", label: "Accounting & Dues", icon: Calculator },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
