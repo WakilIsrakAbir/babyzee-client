@@ -117,8 +117,21 @@ export default function AccountPage() {
 
   if (authLoading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-sm text-zinc-500">
-        Loading account...
+      <div className="flex min-h-screen animate-pulse flex-col bg-zinc-50 lg:flex-row">
+        <div className="w-full border-b border-zinc-200 bg-white p-5 lg:w-64 lg:border-b-0 lg:border-r">
+          <div className="mb-6 h-8 w-28 rounded-lg bg-zinc-200" />
+          <div className="mb-5 h-16 w-full rounded-xl bg-zinc-100" />
+          <div className="space-y-2">
+            <div className="h-9 w-full rounded-xl bg-zinc-200" />
+            <div className="h-9 w-full rounded-xl bg-zinc-100" />
+            <div className="h-9 w-full rounded-xl bg-zinc-100" />
+          </div>
+        </div>
+        <div className="flex-1 p-6 sm:p-8 space-y-4">
+          <div className="h-8 w-48 rounded-lg bg-zinc-200" />
+          <div className="h-40 w-full rounded-2xl bg-white border border-zinc-200" />
+          <div className="h-40 w-full rounded-2xl bg-white border border-zinc-200" />
+        </div>
       </div>
     );
   }

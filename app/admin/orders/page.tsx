@@ -102,11 +102,34 @@ export default function AdminOnlineOrdersPage() {
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="py-10 text-center text-zinc-400">
-                    Loading online orders...
-                  </td>
-                </tr>
+                Array.from({ length: 5 }).map((_, idx) => (
+                  <tr key={idx} className="animate-pulse">
+                    <td className="px-4 py-3">
+                      <div className="space-y-1.5">
+                        <div className="h-3.5 w-28 rounded bg-zinc-200" />
+                        <div className="h-2.5 w-24 rounded bg-zinc-100" />
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="space-y-1.5">
+                        <div className="h-3.5 w-28 rounded bg-zinc-200" />
+                        <div className="h-2.5 w-20 rounded bg-zinc-100" />
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="h-3.5 w-40 rounded bg-zinc-100" />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="ml-auto h-4 w-16 rounded bg-zinc-200" />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="h-7 w-24 rounded-lg bg-zinc-100" />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="ml-auto h-7 w-8 rounded-lg bg-zinc-100" />
+                    </td>
+                  </tr>
+                ))
               ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-zinc-400">

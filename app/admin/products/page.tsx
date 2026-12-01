@@ -528,11 +528,37 @@ export default function AdminProductsPage() {
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="py-10 text-center text-zinc-400">
-                    Loading inventory...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, idx) => (
+                  <tr key={idx} className="animate-pulse">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 shrink-0 rounded-lg bg-zinc-200" />
+                        <div className="space-y-1.5">
+                          <div className="h-3.5 w-36 rounded bg-zinc-200" />
+                          <div className="h-2.5 w-20 rounded bg-zinc-100" />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="h-5 w-24 rounded-full bg-zinc-100" />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="h-4 w-32 rounded bg-zinc-100" />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="ml-auto h-4 w-10 rounded bg-zinc-200" />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="ml-auto h-5 w-10 rounded bg-zinc-100" />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="ml-auto h-4 w-14 rounded bg-zinc-200" />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="ml-auto h-7 w-24 rounded-lg bg-zinc-100" />
+                    </td>
+                  </tr>
+                ))
               ) : products.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-zinc-400">
