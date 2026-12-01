@@ -17,7 +17,7 @@ interface HomePayload {
 
 async function fetchHomeData(): Promise<HomePayload> {
   "use cache";
-  cacheLife("seconds");
+  cacheLife("minutes");
   try {
     const res = await fetch(`${API_BASE}/api/catalog/home`);
     if (!res.ok) throw new Error("Failed");
@@ -57,8 +57,18 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm text-zinc-500">
-          Loading Babyzee Storefront...
+        <div className="mx-auto max-w-7xl space-y-10 px-4 pt-3 pb-10 sm:px-6">
+          <div className="h-64 w-full animate-pulse rounded-xl bg-zinc-100 sm:h-80" />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-zinc-100" />
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-72 animate-pulse rounded-xl bg-zinc-100" />
+            ))}
+          </div>
         </div>
       }
     >

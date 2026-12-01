@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HeroBanner } from "../lib/api";
 import { optimizeWebpUrl } from "../lib/format";
@@ -63,18 +62,21 @@ export function HeroCarousel({ banners }: { banners?: HeroBanner[] }) {
       >
         <Link href={current.linkUrl || "/shop"} className="block w-full">
           <div className="relative w-full overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={current.imageUrl}
-                src={optimizeWebpUrl(current.imageUrl, 1600)}
-                alt={current.title}
-                initial={{ opacity: 0.35 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0.35 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="block h-auto w-full object-contain"
-              />
-            </AnimatePresence>
+            {slides.map((slide, idx) => {
+              const isActive = idx === safeIdx;
+              return (
+                <img
+                  key={slide._id || slide.imageUrl}
+                  src={optimizeWebpUrl(slide.imageUrl, 1600)}
+                  alt={slide.title}
+                  loading="eager"
+                  decoding="async"
+                  className={`block h-auto w-full object-contain transition-opacity duration-500 ease-out ${
+                    idx === 0 ? "relative" : "absolute inset-0 h-full w-full"
+                  } ${isActive ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"}`}
+                />
+              );
+            })}
           </div>
         </Link>
 
