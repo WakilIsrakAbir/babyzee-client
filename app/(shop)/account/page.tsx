@@ -13,7 +13,7 @@ import {
   Store,
   User,
 } from "lucide-react";
-import { apiFetch, Product, SaleRecord } from "../../lib/api";
+import { apiFetch, Product, SaleRecord, setAuthToken, UserProfile } from "../../lib/api";
 import { formatBdt } from "../../lib/format";
 import { useStore } from "../../lib/store";
 import { ProductCard } from "../../components/ProductCard";
@@ -82,26 +82,32 @@ export default function AccountPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      if (mode === "login") {
-        await apiFetch("/api/auth/login", {
-          method: "POST",
-          body: JSON.stringify({ identifier, password }),
-        });
-      } else {
-        await apiFetch("/api/auth/register", {
-          method: "POST",
-          body: JSON.stringify({
-            name,
-            email: identifier.includes("@") ? identifier : undefined,
-            phone: phone || (!identifier.includes("@") ? identifier : undefined),
-            password,
-          }),
-        });
+      const res =
+        mode === "login"
+          ? await apiFetch<{ token: string; user: UserProfile }>("/api/auth/login", {
+              method: "POST",
+              body: JSON.stringify({ identifier, password }),
+            })
+          : await apiFetch<{ token: string; user: UserProfile }>("/api/auth/register", {
+              method: "POST",
+              body: JSON.stringify({
+                name,
+                email: identifier.includes("@") ? identifier : undefined,
+                phone: phone || (!identifier.includes("@") ? identifier : undefined),
+                password,
+              }),
+            });
+      if (res.data?.token) {
+        setAuthToken(res.data.token);
       }
       await refreshUser();
       notify("Welcome to Babyzee BD!", "success");
       const redirect = new URLSearchParams(window.location.search).get("redirect");
-      if (redirect) router.push(redirect);
+      if (redirect) {
+        router.replace(redirect);
+      } else if (res.data?.user?.role === "admin") {
+        router.replace("/admin");
+      }
     } catch (err) {
       notify(err instanceof Error ? err.message : "Authentication failed", "error");
     } finally {

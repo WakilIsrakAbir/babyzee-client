@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { apiFetch, Product, ProductVariant, UserProfile } from "./api";
+import { apiFetch, Product, ProductVariant, setAuthToken, UserProfile } from "./api";
 import { buildWhatsappDirectLink, getEffectiveVariantPrice } from "./format";
 
 export interface CartItem {
@@ -122,6 +122,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
+    setAuthToken(null);
     setUser(null);
     notify("Signed out successfully", "info");
   }, [notify]);
