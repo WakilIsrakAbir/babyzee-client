@@ -1,7 +1,8 @@
-export const API_BASE =
+export const API_BASE = (
   (typeof window === "undefined" ? process.env.API_INTERNAL_URL : undefined) ||
   process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:5000";
+  "http://localhost:5000"
+).replace(/\/+$/, "");
 
 export interface Category {
   _id: string;
